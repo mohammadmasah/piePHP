@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inscription — PiePHP</title>
+    <script src="/frontend/js/register.js" defer></script>
 </head>
 <body>
     <h1>Créer un compte</h1>
@@ -11,25 +12,33 @@
     <form action="../../../index.php" method="post">
         <p>
             <label for="first_name">Prénom</label>
-            <input id="first_name" name="first_name" type="text" autocomplete="given-name" required>
+            <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="20" pattern="[\p{L}\p{M}]+([ '\u2019\u200C\-][\p{L}\p{M}]+)*" aria-describedby="name-rules" title="20 caractères maximum" required>
         </p>
 
         <p>
             <label for="last_name">Nom</label>
-            <input id="last_name" name="last_name" type="text" autocomplete="family-name" required>
+            <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="20" pattern="[\p{L}\p{M}]+([ '\u2019\u200C\-][\p{L}\p{M}]+)*" aria-describedby="name-rules" title="20 caractères maximum" required>
         </p>
 
         <p>
             <label for="email">Adresse email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="30" autocapitalize="none" spellcheck="false" required>
         </p>
 
         <p>
             <label for="password">Mot de passe</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,128}" aria-describedby="password-rules" title="8 à 128 caractères, avec une majuscule, un chiffre et un caractère spécial." required>
         </p>
+
+        <ul id="password-rules" aria-live="polite">
+            <li id="password-length">○ Entre 8 et 30 caractères</li>
+            <li id="password-uppercase">○ Au moins une majuscule (A–Z)</li>
+            <li id="password-number">○ Au moins un chiffre (0–9)</li>
+            <li id="password-special">○ Au moins un caractère spécial (ex. !, @, #)</li>
+        </ul>
 
         <button type="submit">Créer mon compte</button>
     </form>
+
 </body>
 </html>
