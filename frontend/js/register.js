@@ -1,6 +1,6 @@
 const passwordInput = document.getElementById('password');
 const passwordRules = [
-    ['password-length', 'Entre 8 et 128 caractères', value => value.length >= 8 && value.length <= 128],
+    ['password-length', 'Entre 8 et 30 caractères', value => value.length >= 8 && value.length <= 30],
     ['password-uppercase', 'Au moins une majuscule (A–Z)', value => /[A-Z]/.test(value)],
     ['password-number', 'Au moins un chiffre (0–9)', value => /[0-9]/.test(value)],
     ['password-special', 'Au moins un caractère spécial (ex. !, @, #)', value => /[^\p{L}\p{N}\s]/u.test(value)],
