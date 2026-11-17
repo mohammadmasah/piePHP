@@ -20,6 +20,17 @@ class UserController
                 }
             }
 
+            $firstName = trim($firstName);
+            $lastName = trim($lastName);
+            $namePattern = "/\A[\p{L}\p{M}]+([ '\x{2019}\x{200C}\-][\p{L}\p{M}]+)*\z/u";
+            foreach ([$firstName, $lastName] as $name) {
+                if (mb_strlen($name, 'UTF-8') > 20 || preg_match($namePattern, $name) !== 1) {
+                    http_response_code(422);
+                    echo 'Le prénom et le nom doivent contenir au maximum 20 caractères : lettres, espaces, apostrophes ou tirets.';
+                    return;
+                }
+            }
+
             $email = trim($email);
             if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 http_response_code(422);
