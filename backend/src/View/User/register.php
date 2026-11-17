@@ -9,6 +9,10 @@
 <body>
     <h1>Créer un compte</h1>
 
+    <?php if (isset($message)) : ?>
+        <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+    <?php endif; ?>
+
     <form action="/register" method="post">
         <p>
             <label for="first_name">Prénom</label>
@@ -27,7 +31,7 @@
 
         <p>
             <label for="password">Mot de passe</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,128}" aria-describedby="password-rules" title="8 à 128 caractères, avec une majuscule, un chiffre et un caractère spécial." required>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="30" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,128}" aria-describedby="password-rules" title="8 à 128 caractères, avec une majuscule, un chiffre et un caractère spécial." required>
         </p>
 
         <ul id="password-rules" aria-live="polite">
