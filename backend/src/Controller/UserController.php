@@ -8,6 +8,11 @@ class UserController extends Controller
 {
     public function loginAction()
     {
-        $this->render('login');
+        $postParams = $this->request->getPostParams();
+        $email = $postParams["email"] ?? "";
+
+        $this->render("login", [
+            "email" => $email,
+        ]);
     }
 }
