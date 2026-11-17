@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inscription — PiePHP</title>
     <link rel="stylesheet" href="/frontend/css/reset.css">
+    <script src="/frontend/vendor/jquery.min.js" defer></script>
     <script src="/frontend/js/register.js" defer></script>
 </head>
 <body>
