@@ -7,6 +7,11 @@ Router::connect("/register", [
     "action" => "register",
 ]);
 
+Router::connect("/user/add", [
+    "controller" => "User",
+    "action" => "add",
+]);
+
 Router::connect("/", [
     "controller" => "App",
     "action" => "index",
