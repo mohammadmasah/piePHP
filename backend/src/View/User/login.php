@@ -1,18 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-</head>
-<body>
+
+<section>
     <h1>Log In</h1>
-    <form action="../../../index.php" method="post">
+    <form action="<?= BASE_URI ?>/login" method="post">
         <label for="email">Email</label>
-        <input id="email" type="email" name="email" required>
+        <input id="email" name="email" type="email" required>
         <label for="password">Password</label>
-        <input id="password" type="password" name="password" required>
+        <input id="password" name="password" type="password" required>
         <button type="submit">Log In</button>
     </form>
-</body>
-</html>
+</section>

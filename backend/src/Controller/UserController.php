@@ -2,11 +2,12 @@
 
 namespace Controller;
 
+use Core\Controller;
 use Core\Database;
 use Core\Request;
 use Model\UserModel;
 
-class UserController
+class UserController extends Controller
 {
     public function registerAction(): void
     {
@@ -92,5 +93,10 @@ class UserController
         }
 
         require dirname(__DIR__) . '/View/User/register.php';
+    }
+
+    public function loginAction()
+    {
+        $this->render('login');
     }
 }
