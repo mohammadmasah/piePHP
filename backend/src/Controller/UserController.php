@@ -67,7 +67,8 @@ class UserController
                     && (int) ($error->errorInfo[1] ?? 0) === 1062
                 ) {
                     http_response_code(409);
-                    echo 'Cette adresse email est déjà utilisée.';
+                    $message = 'Cette adresse email est déjà utilisée.';
+                    require dirname(__DIR__) . '/View/User/register.php';
                     return;
                 }
 
