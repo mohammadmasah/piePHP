@@ -18,8 +18,15 @@ class Core
             return;
         }
 
-        echo "<pre>";
-        print_r($route);
-        echo "</pre>";
+        $controllerClass = "src\\Controller\\" . $route["controller"] . "Controller";
+        $actionName = $route["action"] . "Action";
+
+        if (!class_exists($controllerClass) || !method_exists($controllerClass, $actionName)) {
+            echo "404";
+            return;
+        }
+
+        $controller = new $controllerClass();
+        $controller->$actionName();
     }
 }
