@@ -2,12 +2,17 @@
 
 use Core\Router;
 
-Router::connect("/", [   // home page -> App/index
+Router::connect("/register", [
+    "controller" => "User",
+    "action" => "register",
+]);
+
+Router::connect("/", [
     "controller" => "App",
     "action" => "index",
 ]);
 
-Router::connect("/login", [   // login page -> User/login
+Router::connect("/login", [
     "controller" => "User",
     "action" => "login",
 ]);
