@@ -65,7 +65,7 @@ class UserController
                 $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
                 $db = Database::connect($config);
                 $userModel = new UserModel($db);
-                $userModel->create($firstName, $lastName, $email, $passwordHash);
+                $userModel->save($firstName, $lastName, $email, $passwordHash);
             } catch (\Throwable $error) {
                 if (
                     $error instanceof \PDOException

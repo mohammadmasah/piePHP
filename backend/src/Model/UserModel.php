@@ -13,7 +13,7 @@ class UserModel
         $this->db = $db;
     }
 
-    public function create(
+    public function save(
         string $firstName,
         string $lastName,
         string $email,
