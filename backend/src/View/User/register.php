@@ -13,6 +13,10 @@
         <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
 
+    <?php if ($registrationSucceeded ?? false) : ?>
+        <p><a href="/login">Se connecter</a></p>
+    <?php endif; ?>
+
     <form action="/register" method="post">
         <p>
             <label for="first_name">Prénom</label>
