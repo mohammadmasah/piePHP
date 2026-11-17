@@ -2,7 +2,7 @@
 
 namespace Core;
 
-class Core 
+class Core
 {
     public function run()
     {
@@ -13,13 +13,21 @@ class Core
         $path = "/" . trim($path, "/");
         $route = Router::get($path);
 
-        if ($route === null) {
-            echo "404";
-            return;
+        if ($route !== null) {
+            $controllerClass = 'Controller\\' . $route['controller'] . 'Controller';
+            $action = $route['action'] . 'Action';
+
+            if (class_exists($controllerClass)) {
+                $controller = new $controllerClass();
+
+                if (is_callable([$controller, $action])) {
+                    $controller->$action();
+                    return;
+                }
+            }
         }
 
-        echo "<pre>";
-        print_r($route);
-        echo "</pre>";
+        http_response_code(404);
+        echo '404';
     }
 }
