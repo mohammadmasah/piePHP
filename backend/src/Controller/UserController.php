@@ -59,13 +59,15 @@ class UserController
                 $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
                 $db = Database::connect($config);
                 $userModel = new UserModel($db);
+                $userModel->create($firstName, $lastName, $email, $passwordHash);
             } catch (\Throwable) {
                 http_response_code(503);
                 echo 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
                 return;
             }
 
-            echo 'Demande reçue. Aucun compte n’a encore été créé.';
+            http_response_code(201);
+            echo 'Votre compte a été créé avec succès.';
             return;
         } else {
             echo 'Opps ⚠️';
