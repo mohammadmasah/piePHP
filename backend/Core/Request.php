@@ -4,25 +4,18 @@ namespace Core;
 
 class Request
 {
-    public function getPostParams()
+    public function getPost(string $name): mixed
     {
-        return $this->cleanInput($_POST);
+        return $_POST[$name] ?? '';
     }
 
-    public function getQueryParams()
+    public function getPostParams(): array
     {
-        return $this->cleanInput($_GET);
+        return $_POST;
     }
 
-    private function cleanInput($params)
+    public function getQueryParams(): array
     {
-        foreach ($params as $key => $value) {
-            if (is_array($value)) {
-                $params[$key] = $this->cleanInput($value);
-            } elseif (is_string($value)) {
-                $params[$key] = trim($value);
-            }
-        }
-        return $params;
+        return $_GET;
     }
 }

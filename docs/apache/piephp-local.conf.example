@@ -1,0 +1,17 @@
+# Configuration locale : remplacer ce chemin par celui du clone.
+Define PIEPHP_ROOT "/CHEMIN/ABSOLU/VERS/LE/PROJET"
+
+Alias "/frontend/js/" "${PIEPHP_ROOT}/frontend/js/"
+Alias "/frontend/css/" "${PIEPHP_ROOT}/frontend/css/"
+Alias "/frontend/assets/" "${PIEPHP_ROOT}/frontend/assets/"
+
+<Directory "${PIEPHP_ROOT}/frontend">
+    Options -Indexes -ExecCGI
+    AllowOverride None
+    Require all granted
+    SetHandler None
+
+    <FilesMatch "(?i)(^\.|\.(php[0-9]*|phtml|phar)$)">
+        Require all denied
+    </FilesMatch>
+</Directory>
