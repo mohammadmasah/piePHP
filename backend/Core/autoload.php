@@ -2,7 +2,7 @@
 
 spl_autoload_register(function ($className) {
     $relativePath = str_replace("\\", DIRECTORY_SEPARATOR, $className);
-    if (str_starts_with($className, 'Controller\\')) {
+    if (str_starts_with($className, 'Controller\\') || str_starts_with($className, 'Model\\')) {
         $relativePath = 'src' . DIRECTORY_SEPARATOR . $relativePath;
     }
 
