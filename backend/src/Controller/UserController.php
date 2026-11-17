@@ -60,7 +60,17 @@ class UserController
                 $db = Database::connect($config);
                 $userModel = new UserModel($db);
                 $userModel->create($firstName, $lastName, $email, $passwordHash);
-            } catch (\Throwable) {
+            } catch (\Throwable $error) {
+                if (
+                    $error instanceof \PDOException
+                    && ($error->errorInfo[0] ?? null) === '23000'
+                    && (int) ($error->errorInfo[1] ?? 0) === 1062
+                ) {
+                    http_response_code(409);
+                    echo 'Cette adresse email est déjà utilisée.';
+                    return;
+                }
+
                 http_response_code(503);
                 echo 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
                 return;
@@ -69,8 +79,6 @@ class UserController
             http_response_code(201);
             echo 'Votre compte a été créé avec succès.';
             return;
-        } else {
-            echo 'Opps ⚠️';
         }
 
         require dirname(__DIR__) . '/View/User/register.php';
