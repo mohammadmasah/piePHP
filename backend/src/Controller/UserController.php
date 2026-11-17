@@ -78,7 +78,8 @@ class UserController
             }
 
             http_response_code(201);
-            echo 'Votre compte a été créé avec succès.';
+            $message = 'Votre compte a été créé avec succès.';
+            require dirname(__DIR__) . '/View/User/register.php';
             return;
         }
 
