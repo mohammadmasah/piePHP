@@ -3,6 +3,7 @@
 namespace Controller;
 
 use Core\Database;
+use Core\Request;
 use Model\UserModel;
 
 class UserController
@@ -10,10 +11,11 @@ class UserController
     public function registerAction(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $firstName = $_POST['first_name'] ?? '';
-            $lastName = $_POST['last_name'] ?? '';
-            $email = $_POST['email'] ?? '';
-            $password = $_POST['password'] ?? '';
+            $request = new Request();
+            $firstName = $request->getPost('first_name');
+            $lastName = $request->getPost('last_name');
+            $email = $request->getPost('email');
+            $password = $request->getPost('password');
 
             foreach ([$firstName, $lastName, $email, $password] as $field) {
                 if (!is_string($field) || trim($field) === '') {
