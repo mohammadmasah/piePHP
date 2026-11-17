@@ -12,6 +12,14 @@ class UserController
             $email = $_POST['email'] ?? '';
             $password = $_POST['password'] ?? '';
 
+            foreach ([$firstName, $lastName, $email, $password] as $field) {
+                if (!is_string($field) || trim($field) === '') {
+                    http_response_code(422);
+                    echo 'Veuillez remplir tous les champs avec des valeurs textuelles.';
+                    return;
+                }
+            }
+
             echo 'Demande reçue. Aucun compte n’a encore été créé.';
             return;
         } else {
