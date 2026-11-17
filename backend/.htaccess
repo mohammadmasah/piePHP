@@ -1,7 +1,4 @@
 RewriteEngine On 
-# Aperçu local de la vue, à retirer lorsque le rendu MVC sera implémenté.
-RewriteRule ^preview/register/?$ src/View/User/register.php [END]
-
 RewriteCond %{REQUEST_URI} !(/backend)?/webroot/
 RewriteCond %{REQUEST_URI} !(/backend)?/index\.php$
 RewriteCond %{REQUEST_URI} !(/backend)?/robots\.txt$
