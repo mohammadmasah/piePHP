@@ -2,6 +2,9 @@
 
 namespace Controller;
 
+use Core\Database;
+use Model\UserModel;
+
 class UserController
 {
     public function registerAction(): void
@@ -46,6 +49,21 @@ class UserController
             }
 
             $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
+
+            try {
+                $configFile = dirname(__DIR__, 2) . '/config.local.json';
+                if (!is_readable($configFile)) {
+                    throw new \RuntimeException('Configuration locale indisponible.');
+                }
+
+                $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+                $db = Database::connect($config);
+                $userModel = new UserModel($db);
+            } catch (\Throwable) {
+                http_response_code(503);
+                echo 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
+                return;
+            }
 
             echo 'Demande reçue. Aucun compte n’a encore été créé.';
             return;
