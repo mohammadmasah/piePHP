@@ -9,7 +9,7 @@
 <body>
     <h1>Créer un compte</h1>
 
-    <form action="../../../index.php" method="post">
+    <form action="/register" method="post">
         <p>
             <label for="first_name">Prénom</label>
             <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="20" pattern="[\p{L}\p{M}]+([ '\u2019\u200C\-][\p{L}\p{M}]+)*" aria-describedby="name-rules" title="20 caractères maximum" required>
