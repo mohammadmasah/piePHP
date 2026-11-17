@@ -20,6 +20,13 @@ class UserController
                 }
             }
 
+            $email = trim($email);
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                http_response_code(422);
+                echo 'Veuillez saisir une adresse email valide.';
+                return;
+            }
+
             echo 'Demande reçue. Aucun compte n’a encore été créé.';
             return;
         } else {
