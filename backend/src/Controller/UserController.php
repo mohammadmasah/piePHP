@@ -45,6 +45,8 @@ class UserController
                 return;
             }
 
+            $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
+
             echo 'Demande reçue. Aucun compte n’a encore été créé.';
             return;
         } else {
