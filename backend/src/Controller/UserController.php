@@ -1,11 +1,100 @@
 <?php
 
-namespace src\Controller;
+namespace Controller;
 
 use Core\Controller;
+use Core\Database;
+use Core\Request;
+use Model\UserModel;
 
 class UserController extends Controller
 {
+    public function registerAction(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $request = new Request();
+            $firstName = $request->getPost('first_name');
+            $lastName = $request->getPost('last_name');
+            $email = $request->getPost('email');
+            $password = $request->getPost('password');
+
+            foreach ([$firstName, $lastName, $email, $password] as $field) {
+                if (!is_string($field) || trim($field) === '') {
+                    http_response_code(422);
+                    $message = 'Veuillez remplir tous les champs avec des valeurs textuelles.';
+                    require dirname(__DIR__) . '/View/User/register.php';
+                    return;
+                }
+            }
+
+            $firstName = trim($firstName);
+            $lastName = trim($lastName);
+            $namePattern = "/\A[\p{L}\p{M}]+([ '\x{2019}\x{200C}\-][\p{L}\p{M}]+)*\z/u";
+            foreach ([$firstName, $lastName] as $name) {
+                if (mb_strlen($name, 'UTF-8') > 20 || preg_match($namePattern, $name) !== 1) {
+                    http_response_code(422);
+                    $message = 'Le prénom et le nom doivent contenir au maximum 20 caractères : lettres, espaces, apostrophes ou tirets.';
+                    require dirname(__DIR__) . '/View/User/register.php';
+                    return;
+                }
+            }
+
+            $email = trim($email);
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                http_response_code(422);
+                $message = 'Veuillez saisir une adresse email valide.';
+                require dirname(__DIR__) . '/View/User/register.php';
+                return;
+            }
+
+            $passwordPattern = '/\A(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,30}\z/u';
+            if (preg_match($passwordPattern, $password) !== 1) {
+                http_response_code(422);
+                $message = 'Le mot de passe doit contenir 8 à 30 caractères, une majuscule, un chiffre et un caractère spécial.';
+                require dirname(__DIR__) . '/View/User/register.php';
+                return;
+            }
+
+            $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
+
+            try {
+                $configFile = dirname(__DIR__, 2) . '/config.local.json';
+                if (!is_readable($configFile)) {
+                    throw new \RuntimeException('Configuration locale indisponible.');
+                }
+
+                $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+                $db = Database::connect($config);
+                $userModel = new UserModel($db);
+                $userModel->save($firstName, $lastName, $email, $passwordHash);
+            } catch (\Throwable $error) {
+                if (
+                    $error instanceof \PDOException
+                    && ($error->errorInfo[0] ?? null) === '23000'
+                    && (int) ($error->errorInfo[1] ?? 0) === 1062
+                ) {
+                    http_response_code(409);
+                    $message = 'Cette adresse email est déjà utilisée.';
+                    require dirname(__DIR__) . '/View/User/register.php';
+                    return;
+                }
+
+                http_response_code(503);
+                $message = 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
+                require dirname(__DIR__) . '/View/User/register.php';
+                return;
+            }
+
+            http_response_code(201);
+            $registrationSucceeded = true;
+            $message = 'Votre compte a été créé avec succès.';
+            require dirname(__DIR__) . '/View/User/register.php';
+            return;
+        }
+
+        require dirname(__DIR__) . '/View/User/register.php';
+    }
+
     public function loginAction()
     {
         $this->render('login');
