@@ -27,6 +27,13 @@ class UserController
                 return;
             }
 
+            $passwordPattern = '/\A(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,30}\z/u';
+            if (preg_match($passwordPattern, $password) !== 1) {
+                http_response_code(422);
+                echo 'Le mot de passe doit contenir 8 à 30 caractères, une majuscule, un chiffre et un caractère spécial.';
+                return;
+            }
+
             echo 'Demande reçue. Aucun compte n’a encore été créé.';
             return;
         } else {
