@@ -4,6 +4,7 @@ Define PIEPHP_ROOT "/CHEMIN/ABSOLU/VERS/LE/PROJET"
 Alias "/frontend/js/" "${PIEPHP_ROOT}/frontend/js/"
 Alias "/frontend/css/" "${PIEPHP_ROOT}/frontend/css/"
 Alias "/frontend/assets/" "${PIEPHP_ROOT}/frontend/assets/"
+Alias "/frontend/vendor/" "${PIEPHP_ROOT}/frontend/vendor/"
 
 <Directory "${PIEPHP_ROOT}/frontend">
     Options -Indexes -ExecCGI

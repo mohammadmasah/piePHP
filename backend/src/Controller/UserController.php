@@ -9,6 +9,11 @@ use Model\UserModel;
 
 class UserController extends Controller
 {
+    public function addAction(): void
+    {
+        $this->registerAction();
+    }
+
     public function registerAction(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
