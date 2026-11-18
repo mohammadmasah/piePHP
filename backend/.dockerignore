@@ -1,0 +1,7 @@
+config.local.json
+.env
+.git
+var/cache/*
+var/log/*
+Dockerfile
+.dockerignore

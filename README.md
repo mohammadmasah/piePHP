@@ -11,3 +11,14 @@ sous-tâches, les critères d’acceptation, les priorités et les dates cibles.
 ## Documentation
 
 [Inscription : fonctionnement, décisions et validations](docs/IMPLEMENTATION.md)
+
+## Lancement avec Docker
+
+Nous préparons `.env` une fois en suivant le [guide Docker](docs/DOCKER.md), puis :
+
+```bash
+docker compose up -d --build --wait
+```
+
+Nous ouvrons ensuite **http://localhost:8081**. Compose démarre les images
+frontend et backend ainsi qu'une base MySQL dédiée.
