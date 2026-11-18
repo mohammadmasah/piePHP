@@ -95,13 +95,157 @@ class UserController extends Controller
         require dirname(__DIR__) . '/View/User/register.php';
     }
 
-    public function loginAction()
-    {
-        $postParams = $this->request->getPostParams();
-        $email = $postParams["email"] ?? "";
 
-        $this->render("login", [
-            "email" => $email,
+    public function showAction(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION["user_id"])) {
+            header("Location: " . BASE_URI . "/login", true, 303);
+            exit;
+        }
+
+        try {
+            $configPath = dirname(__DIR__, 2) . "/config.local.json";
+            $config = json_decode(
+                file_get_contents($configPath),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            $userModel = new UserModel(Database::connect($config));
+            $user = $userModel->findById((int) $_SESSION["user_id"]);
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            echo "Profile is temporarily unavailable.";
+            return;
+        }
+
+        if ($user === null) {
+            unset($_SESSION["user_id"]);
+            header("Location: " . BASE_URI . "/login", true, 303);
+            exit;
+        }
+
+        $this->render("show", [
+            "user" => $user,
         ]);
     }
+
+
+    public function logoutAction(): void
+    {
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            return;
+        }
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        $_SESSION = [];
+
+        $cookieParams = session_get_cookie_params();
+
+        setcookie(session_name(), "", [
+            "expires" => time() - 42000,
+            "path" => $cookieParams["path"],
+            "domain" => $cookieParams["domain"],
+            "secure" => $cookieParams["secure"],
+            "httponly" => $cookieParams["httponly"],
+            "samesite" => $cookieParams["samesite"] ?? "Lax",
+        ]);
+
+        session_destroy();
+
+        header("Location: " . BASE_URI . "/login", true, 303);
+        exit;
+    }
+
+
+    public function loginAction(): void
+    {
+        if ($_SERVER["REQUEST_METHOD"] === "GET") {
+            if (isset($_COOKIE[session_name()])) {
+                if (session_status() !== PHP_SESSION_ACTIVE) {
+                    session_start();
+                }
+                if (isset($_SESSION["user_id"])) {
+                    header("Location: " . BASE_URI . "/profile", true, 303);
+                    exit;
+                }
+            }
+            $this->render("login", ["email" => ""]);
+            return;
+        }
+
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            return;
+        }
+
+        $email = $this->request->getPost("email");
+        $password = $this->request->getPost("password");
+
+        if (
+            !is_string($email) 
+            || !is_string($password) 
+            || trim($email) === ""
+            || trim($password) === ""
+            || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false
+        ) {
+            http_response_code(422);
+            $this->render("login", [
+                "email" => is_string($email) ? trim($email) : "",
+                "errorMessage" => "Please enter a valid email and password.",
+            ]);
+            return;
+        }
+
+        $email = trim($email);
+
+        try {
+            $configPath = dirname(__DIR__, 2) . "/config.local.json";
+            $config = json_decode(
+                file_get_contents($configPath),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            $userModel = new UserModel(Database::connect($config));
+            $user = $userModel->findByEmail($email);
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $this->render("login", [
+                "email" => $email,
+                "errorMessage" => "Login service is temporarily unavailable.",
+            ]);
+            return;
+        }
+
+        if ($user === null || !password_verify($password, $user["password"])) {
+            http_response_code(401);
+            $this->render("login", [
+                "email" => $email,
+                "errorMessage" => "Invalid email or password.",
+            ]);
+            return;
+        }
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $user['id'];
+
+        header("Location: " . BASE_URI . "/profile", true, 303);
+        exit;
+    }
+
 }

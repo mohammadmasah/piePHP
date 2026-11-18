@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inscription — PiePHP</title>
-    <script src="/frontend/js/register.js" defer></script>
+    <script src="<?= dirname(BASE_URI) ?>/frontend/js/register.js" defer></script>
 </head>
 <body>
     <h1>Créer un compte</h1>
@@ -14,10 +14,10 @@
     <?php endif; ?>
 
     <?php if ($registrationSucceeded ?? false) : ?>
-        <p><a href="/login">Se connecter</a></p>
+        <p><a href="<?= BASE_URI ?>/login">Se connecter</a></p>
     <?php endif; ?>
 
-    <form action="/register" method="post">
+    <form action="<?= BASE_URI ?>/register" method="post">
         <p>
             <label for="first_name">Prénom</label>
             <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="20" pattern="[\p{L}\p{M}]+([ '\u2019\u200C\-][\p{L}\p{M}]+)*" aria-describedby="name-rules" title="20 caractères maximum" required>
@@ -35,7 +35,7 @@
 
         <p>
             <label for="password">Mot de passe</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="30" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,128}" aria-describedby="password-rules" title="8 à 128 caractères, avec une majuscule, un chiffre et un caractère spécial." required>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="30" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,30}" aria-describedby="password-rules" title="8 à 30 caractères, avec une majuscule, un chiffre et un caractère spécial." required>
         </p>
 
         <ul id="password-rules" aria-live="polite">
