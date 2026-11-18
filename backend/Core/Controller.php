@@ -22,4 +22,12 @@ abstract class Controller
 
         include dirname(__DIR__) . "/src/View/index.php";
     }
+
+    protected $request;
+
+    public function __construct()
+    {
+        $this->request = new Request();
+    }
+
 }
