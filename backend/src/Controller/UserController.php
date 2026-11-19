@@ -4,7 +4,6 @@ namespace Controller;
 
 use Core\Controller;
 use Core\Database;
-use Core\Request;
 use Model\UserModel;
 
 class UserController extends Controller
@@ -17,16 +16,15 @@ class UserController extends Controller
     public function registerAction(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $request = new Request();
-            $firstName = $request->getPost('first_name');
-            $lastName = $request->getPost('last_name');
-            $email = $request->getPost('email');
-            $password = $request->getPost('password');
+            $firstName = $this->request->getPost('first_name');
+            $lastName = $this->request->getPost('last_name');
+            $email = $this->request->getPost('email');
+            $password = $this->request->getPost('password');
 
             foreach ([$firstName, $lastName, $email, $password] as $field) {
                 if (!is_string($field) || trim($field) === '') {
                     http_response_code(422);
-                    $message = 'Veuillez remplir tous les champs avec des valeurs textuelles.';
+                    $message = 'Please complete all required fields.';
                     require dirname(__DIR__) . '/View/User/register.php';
                     return;
                 }
@@ -38,7 +36,7 @@ class UserController extends Controller
             foreach ([$firstName, $lastName] as $name) {
                 if (mb_strlen($name, 'UTF-8') > 20 || preg_match($namePattern, $name) !== 1) {
                     http_response_code(422);
-                    $message = 'Le prénom et le nom doivent contenir au maximum 20 caractères : lettres, espaces, apostrophes ou tirets.';
+                    $message = 'First and last names must be 20 characters or fewer and may contain letters, spaces, apostrophes, or hyphens.';
                     require dirname(__DIR__) . '/View/User/register.php';
                     return;
                 }
@@ -47,7 +45,7 @@ class UserController extends Controller
             $email = trim($email);
             if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 http_response_code(422);
-                $message = 'Veuillez saisir une adresse email valide.';
+                $message = 'Please enter a valid email address.';
                 require dirname(__DIR__) . '/View/User/register.php';
                 return;
             }
@@ -55,7 +53,7 @@ class UserController extends Controller
             $passwordPattern = '/\A(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,30}\z/u';
             if (preg_match($passwordPattern, $password) !== 1) {
                 http_response_code(422);
-                $message = 'Le mot de passe doit contenir 8 à 30 caractères, une majuscule, un chiffre et un caractère spécial.';
+                $message = 'Password must be 8-30 characters long and include an uppercase letter, a number and a special character.';
                 require dirname(__DIR__) . '/View/User/register.php';
                 return;
             }
@@ -65,7 +63,7 @@ class UserController extends Controller
             try {
                 $configFile = dirname(__DIR__, 2) . '/config.local.json';
                 if (!is_readable($configFile)) {
-                    throw new \RuntimeException('Configuration locale indisponible.');
+                    throw new \RuntimeException('Local configuration unavailable.');
                 }
 
                 $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
@@ -79,20 +77,20 @@ class UserController extends Controller
                     && (int) ($error->errorInfo[1] ?? 0) === 1062
                 ) {
                     http_response_code(409);
-                    $message = 'Cette adresse email est déjà utilisée.';
+                    $message = 'This email address is already in use.';
                     require dirname(__DIR__) . '/View/User/register.php';
                     return;
                 }
 
                 http_response_code(503);
-                $message = 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
+                $message = 'The service is temporarily unavailable. Please try again later.';
                 require dirname(__DIR__) . '/View/User/register.php';
                 return;
             }
 
             http_response_code(201);
             $registrationSucceeded = true;
-            $message = 'Votre compte a été créé avec succès.';
+            $message = 'Your account has been successfully created.';
             require dirname(__DIR__) . '/View/User/register.php';
             return;
         }
