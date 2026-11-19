@@ -7,6 +7,8 @@ use PDO;
 class UserModel
 {
     private PDO $db;
+    private string $email;
+    private string $password;
 
     public function __construct(PDO $db)
     {
@@ -49,6 +51,9 @@ class UserModel
         string $email,
         string $passwordHash
     ): int {
+        $this->email = $email;
+        $this->password = $passwordHash;
+
         $statement = $this->db->prepare(
             'INSERT INTO users (first_name, last_name, email, password)
              VALUES (:first_name, :last_name, :email, :password)'
@@ -57,8 +62,8 @@ class UserModel
         $statement->execute([
             'first_name' => $firstName,
             'last_name' => $lastName,
-            'email' => $email,
-            'password' => $passwordHash,
+            'email' => $this->email,
+            'password' => $this->password,
         ]);
 
         return (int) $this->db->lastInsertId();
