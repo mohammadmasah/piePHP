@@ -25,5 +25,16 @@ Controller et du parcours Profil. Le modèle ne donne pas de droit d'accès.
 Nous avons testé le CRUD sur une base SQLite temporaire en mémoire : id retourné,
 lecture sans hash, ordre de la liste, table vide, id absent, doublons à la création
 et à la modification, conservation ou remplacement du hash et suppression ciblée.
-Les données réelles n'ont pas été modifiées. Ces vérifications ne remplacent pas
-la validation finale de ces méthodes sur MySQL et dans le parcours Profil.
+Nous avons ensuite confirmé sur MySQL local la création avec id, le doublon à
+l'insertion, les lectures sans hash, la modification du profil, la conservation
+et le remplacement du hash, la suppression, l'id absent et la liste vide sur une
+table temporaire. Les opérations de test sont annulées par une transaction ;
+le compteur AUTO_INCREMENT peut néanmoins avancer. Le parcours Profil reste
+une validation distincte, notamment pour les autorisations et les formulaires.
+
+Nous exécutons les vérifications avec `php tests/user-model-mysql.php`.
+Le cas de table vide est optionnel : `php tests/user-model-mysql.php --empty-table`.
+Il nécessite temporairement `CREATE TEMPORARY TABLES` pour le compte de test sur
+`piephp.*`. Cette permission a été retirée après notre validation. Le script
+indique explicitement lorsque ce cas n'est pas exécuté. Aucun utilisateur réel
+n'est supprimé pour obtenir une table vide.
