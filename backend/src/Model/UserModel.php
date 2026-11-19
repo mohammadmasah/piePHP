@@ -79,6 +79,14 @@ class UserModel
         return $statement->rowCount() > 0;
     }
 
+    public function delete(int $id): bool
+    {
+        $statement = $this->db->prepare('DELETE FROM users WHERE id = :id');
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function save(
         string $firstName,
         string $lastName,
