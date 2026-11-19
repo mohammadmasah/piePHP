@@ -55,6 +55,30 @@ class UserModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function update(
+        int $id,
+        string $firstName,
+        string $lastName,
+        string $email,
+        ?string $passwordHash = null
+    ): bool {
+        $statement = $this->db->prepare(
+            'UPDATE users
+             SET first_name = :first_name, last_name = :last_name, email = :email,
+                 password = COALESCE(:password, password)
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $email,
+            'password' => $passwordHash,
+            'id' => $id,
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
     public function save(
         string $firstName,
         string $lastName,
