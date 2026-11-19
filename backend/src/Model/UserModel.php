@@ -45,6 +45,16 @@ class UserModel
         return $user === false ? null : $user;
     }
 
+    public function read_all(): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id, first_name, last_name, email FROM users ORDER BY id ASC'
+        );
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function save(
         string $firstName,
         string $lastName,
