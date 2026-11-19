@@ -12,6 +12,15 @@ Nous affichons le formulaire avec `GET /register` et traitons son envoi avec
 - **Model** — `UserModel::save()` enregistre le compte dans la table `users`.
   Nous avons harmonisé ce nom avec la checklist Trello.
 
+## Traitement et affichage des entrées
+
+- `getPost()` et `getPostParams()` renvoient les valeurs POST sans les modifier. `getQueryParams()` renvoie les valeurs POST pour une requête POST ; pour les autres méthodes, il renvoie les valeurs GET. Les deux sources ne sont pas fusionnées automatiquement.
+- `Request` restitue les valeurs GET et POST sans les modifier. Le Controller vérifie leur type et leur format avant de les utiliser.
+- `trim()` est utilisé pour retirer les espaces autour des noms et des e-mails. Pour un mot de passe, il sert uniquement à détecter une valeur vide : la valeur originale n'est jamais remplacée par le résultat de `trim()`.
+- `stripslashes()` n'est pas appliqué. PHP moderne n'ajoute pas automatiquement de barres obliques aux entrées ; en supprimer pourrait modifier une valeur légitime.
+- `htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')` est appliqué au moment d'afficher une valeur dans une page HTML, pas lors de la lecture de la requête ni avant son stockage.
+- Les requêtes préparées séparent les valeurs utilisateur du SQL. Les mots de passe sont stockés sous forme de hash avec `password_hash()` et vérifiés avec `password_verify()`.
+
 ## Décisions importantes
 
 - Nous conservons le JavaScript dans `frontend/js/register.js`, sans copie dans

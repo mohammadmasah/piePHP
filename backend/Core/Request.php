@@ -16,6 +16,9 @@ class Request
 
     public function getQueryParams(): array
     {
+        if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
+            return $this->getPostParams();
+        }
         return $_GET;
     }
 }
