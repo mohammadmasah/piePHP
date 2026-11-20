@@ -41,6 +41,14 @@ class UserModel extends Entity
         }
     }
 
+    public string $password {
+        get => parent::__get('password');
+        set {
+            $this->validatePasswordHash($value);
+            parent::__set('password', $value);
+        }
+    }
+
     public function __construct(PDO $db, array $fields = [])
     {
         $allowedFields = ['id', 'first_name', 'last_name', 'email', 'password', 'created_at', 'session_token'];
@@ -52,7 +60,17 @@ class UserModel extends Entity
         $this->orm = new ORM($db);
 
         parent::__construct($fields);
+        if (array_key_exists('password', $this->fields)) {
+            $this->validatePasswordHash($this->fields['password']);
+        }
         $this->db = $db;
+    }
+
+    private function validatePasswordHash(mixed $hash): void
+    {
+        if (!is_string($hash) || password_get_info($hash)['algo'] === null) {
+            throw new \InvalidArgumentException('Un hash de mot de passe valide est requis.');
+        }
     }
 
     public function findByEmail(string $email): ?array
@@ -109,6 +127,7 @@ class UserModel extends Entity
         ];
 
         if ($passwordHash !== null) {
+            $this->validatePasswordHash($passwordHash);
             $fields['password'] = $passwordHash;
         }
 
