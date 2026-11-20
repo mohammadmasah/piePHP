@@ -2,9 +2,10 @@
 
 namespace Model;
 
+use Core\Entity;
 use PDO;
 
-class UserModel
+class UserModel extends Entity
 {
     private PDO $db;
     private string $email;
