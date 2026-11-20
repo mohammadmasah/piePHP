@@ -118,18 +118,14 @@ class UserModel extends Entity
         $this->email = $email;
         $this->password = $passwordHash;
 
-        $statement = $this->db->prepare(
-            'INSERT INTO users (first_name, last_name, email, password)
-             VALUES (:first_name, :last_name, :email, :password)'
-        );
+        $orm = new ORM($this->db);
 
-        $statement->execute([
+        return $orm->create('users', [
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $this->email,
             'password' => $this->password,
         ]);
 
-        return (int) $this->db->lastInsertId();
     }
 }
