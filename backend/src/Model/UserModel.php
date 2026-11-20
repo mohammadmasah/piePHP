@@ -20,6 +20,10 @@ class UserModel extends Entity
         get => parent::__get('created_at');
     }
 
+    public ?string $session_token {
+        get => parent::__get('session_token');
+    }
+
     public string $first_name {
         get => parent::__get('first_name');
         set {
