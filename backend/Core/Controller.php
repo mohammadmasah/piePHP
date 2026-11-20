@@ -4,7 +4,7 @@ namespace Core;
 
 abstract class Controller 
 {
-    protected static string $_render = "";
+    protected string $_render = "";
 
     protected $request;
 
@@ -33,12 +33,14 @@ abstract class Controller
 
         ob_start();
         include dirname(__DIR__) . "/src/View/index.php";
-        self::$_render = ob_get_clean();
+        $this->_render = ob_get_clean();
     }
 
     public function __destruct()
     {
-        echo self::$_render;
+        if ($this->_render !== "") {
+            echo $this->_render;
+        }
     }
 
 }
