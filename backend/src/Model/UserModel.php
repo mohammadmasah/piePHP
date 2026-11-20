@@ -19,6 +19,20 @@ class UserModel extends Entity
         }
     }
 
+    public string $last_name {
+        get => parent::__get('last_name');
+        set {
+            parent::__set('last_name', $value);
+        }
+    }
+
+    public string $email {
+        get => parent::__get('email');
+        set {
+            parent::__set('email', $value);
+        }
+    }
+
     public function __construct(PDO $db, array $fields = [])
     {
         $allowedFields = ['id', 'first_name', 'last_name', 'email', 'password', 'created_at', 'session_token'];
