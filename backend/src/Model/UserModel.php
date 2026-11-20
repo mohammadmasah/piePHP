@@ -12,6 +12,14 @@ class UserModel extends Entity
     protected string $table = 'users';
     protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
 
+    public int $id {
+        get => (int) parent::__get('id');
+    }
+
+    public ?string $created_at {
+        get => parent::__get('created_at');
+    }
+
     public string $first_name {
         get => parent::__get('first_name');
         set {
