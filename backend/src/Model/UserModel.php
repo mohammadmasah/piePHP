@@ -9,8 +9,8 @@ use PDO;
 class UserModel extends Entity
 {
     private PDO $db;
-    private string $email;
-    private string $password;
+    protected string $table = 'users';
+    protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
 
     public function __construct(PDO $db, array $fields = [])
     {
@@ -20,13 +20,14 @@ class UserModel extends Entity
             throw new \InvalidArgumentException('Champ utilisateur inconnu.');
         }
 
+        $this->orm = new ORM($db);
+
         if (array_key_exists('id', $fields)) {
             if (!is_int($fields['id']) || $fields['id'] <= 0) {
                 throw new \InvalidArgumentException('Identifiant utilisateur invalide.');
             }
 
-            $orm = new ORM($db);
-            $fields = $orm->read('users', $fields['id']);
+            $fields = $this->orm->read($this->table, $fields['id']);
 
             if ($fields === null) {
                 throw new \RuntimeException('Utilisateur introuvable.');
@@ -107,23 +108,4 @@ class UserModel extends Entity
         return $statement->rowCount() > 0;
     }
 
-    public function save(
-        string $firstName,
-        string $lastName,
-        string $email,
-        string $passwordHash
-    ): int {
-        $this->email = $email;
-        $this->password = $passwordHash;
-
-        $orm = new ORM($this->db);
-
-        return $orm->create('users', [
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => $this->email,
-            'password' => $this->password,
-        ]);
-
-    }
 }

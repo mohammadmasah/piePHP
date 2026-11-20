@@ -5,6 +5,9 @@ namespace Core;
 class Entity
 {
     protected array $fields;
+    protected ORM $orm;
+    protected string $table;
+    protected array $writableFields = [];
 
     public function __construct(array $fields = [])
     {
@@ -27,5 +30,19 @@ class Entity
         }
 
         $this->fields[$name] = $value;
+    }
+
+    public function save(): int|bool
+    {
+        $fields = array_intersect_key($this->fields, array_flip($this->writableFields));
+
+        if (isset($this->fields['id'])) {
+            return $this->orm->update($this->table, (int) $this->fields['id'], $fields);
+        }
+
+        $id = $this->orm->create($this->table, $fields);
+        $this->fields['id'] = $id;
+
+        return $id;
     }
 }
