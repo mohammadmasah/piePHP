@@ -19,4 +19,13 @@ class Entity
 
         return $this->fields[$name];
     }
+
+    public function __set(string $name, mixed $value): void
+    {
+        if (!array_key_exists($name, $this->fields) || $name === 'id') {
+            throw new \InvalidArgumentException('Champ non modifiable : ' . $name);
+        }
+
+        $this->fields[$name] = $value;
+    }
 }
