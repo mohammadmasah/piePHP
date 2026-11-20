@@ -14,6 +14,12 @@ class UserModel extends Entity
 
     public function __construct(PDO $db, array $fields = [])
     {
+        $allowedFields = ['id', 'first_name', 'last_name', 'email', 'password', 'created_at', 'session_token'];
+
+        if (array_diff(array_keys($fields), $allowedFields) !== []) {
+            throw new \InvalidArgumentException('Champ utilisateur inconnu.');
+        }
+
         if (array_key_exists('id', $fields)) {
             if (!is_int($fields['id']) || $fields['id'] <= 0) {
                 throw new \InvalidArgumentException('Identifiant utilisateur invalide.');
