@@ -12,6 +12,13 @@ class UserModel extends Entity
     protected string $table = 'users';
     protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
 
+    public string $first_name {
+        get => parent::__get('first_name');
+        set {
+            parent::__set('first_name', $value);
+        }
+    }
+
     public function __construct(PDO $db, array $fields = [])
     {
         $allowedFields = ['id', 'first_name', 'last_name', 'email', 'password', 'created_at', 'session_token'];
