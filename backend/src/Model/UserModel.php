@@ -11,8 +11,9 @@ class UserModel extends Entity
     private string $email;
     private string $password;
 
-    public function __construct(PDO $db)
+    public function __construct(PDO $db, array $fields = [])
     {
+        parent::__construct($fields);
         $this->db = $db;
     }
 
