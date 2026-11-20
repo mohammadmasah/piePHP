@@ -3,6 +3,7 @@
 namespace Model;
 
 use Core\Entity;
+use Core\ORM;
 use PDO;
 
 class UserModel extends Entity
@@ -13,6 +14,19 @@ class UserModel extends Entity
 
     public function __construct(PDO $db, array $fields = [])
     {
+        if (array_key_exists('id', $fields)) {
+            if (!is_int($fields['id']) || $fields['id'] <= 0) {
+                throw new \InvalidArgumentException('Identifiant utilisateur invalide.');
+            }
+
+            $orm = new ORM($db);
+            $fields = $orm->read('users', $fields['id']);
+
+            if ($fields === null) {
+                throw new \RuntimeException('Utilisateur introuvable.');
+            }
+        }
+
         parent::__construct($fields);
         $this->db = $db;
     }
