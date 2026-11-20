@@ -84,21 +84,19 @@ class UserModel extends Entity
         string $email,
         ?string $passwordHash = null
     ): bool {
-        $statement = $this->db->prepare(
-            'UPDATE users
-             SET first_name = :first_name, last_name = :last_name, email = :email,
-                 password = COALESCE(:password, password)
-             WHERE id = :id'
-        );
-        $statement->execute([
+        $fields = [
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $email,
-            'password' => $passwordHash,
-            'id' => $id,
-        ]);
+        ];
 
-        return $statement->rowCount() > 0;
+        if ($passwordHash !== null) {
+            $fields['password'] = $passwordHash;
+        }
+
+        $orm = new ORM($this->db);
+
+        return $orm->update('users', $id, $fields);
     }
 
     public function delete(int $id): bool
