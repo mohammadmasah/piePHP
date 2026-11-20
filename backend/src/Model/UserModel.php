@@ -22,18 +22,6 @@ class UserModel extends Entity
 
         $this->orm = new ORM($db);
 
-        if (array_key_exists('id', $fields)) {
-            if (!is_int($fields['id']) || $fields['id'] <= 0) {
-                throw new \InvalidArgumentException('Identifiant utilisateur invalide.');
-            }
-
-            $fields = $this->orm->read($this->table, $fields['id']);
-
-            if ($fields === null) {
-                throw new \RuntimeException('Utilisateur introuvable.');
-            }
-        }
-
         parent::__construct($fields);
         $this->db = $db;
     }

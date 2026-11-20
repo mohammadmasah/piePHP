@@ -11,6 +11,18 @@ class Entity
 
     public function __construct(array $fields = [])
     {
+        if (array_key_exists('id', $fields)) {
+            if (!is_int($fields['id']) || $fields['id'] <= 0) {
+                throw new \InvalidArgumentException('Identifiant invalide.');
+            }
+
+            $fields = $this->orm->read($this->table, $fields['id']);
+
+            if ($fields === null) {
+                throw new \RuntimeException('Enregistrement introuvable.');
+            }
+        }
+
         $this->fields = $fields;
     }
 
