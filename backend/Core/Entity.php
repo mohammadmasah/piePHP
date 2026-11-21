@@ -8,6 +8,7 @@ class Entity
     protected ORM $orm;
     protected string $table;
     protected array $writableFields = [];
+    protected array $hiddenFields = [];
 
     public function __construct(array $fields = [])
     {
@@ -30,6 +31,10 @@ class Entity
     {
         if (!array_key_exists($name, $this->fields)) {
             throw new \InvalidArgumentException('Champ inconnu : ' . $name);
+        }
+
+        if (in_array($name, $this->hiddenFields, true)) {
+            throw new \InvalidArgumentException("Field is not readable: " . $name);
         }
 
         return $this->fields[$name];
