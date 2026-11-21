@@ -11,6 +11,7 @@ class UserModel extends Entity
     private PDO $db;
     protected string $table = 'users';
     protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
+    protected array $hiddenFields = ['password'];
 
     public int $id {
         get => (int) parent::__get('id');
@@ -46,11 +47,13 @@ class UserModel extends Entity
     }
 
     public string $password {
-        get => parent::__get('password');
+        get {
+            throw new \LogicException('Password hashes are not readable.');
+        }
         set {
             $this->validatePasswordHash($value);
             parent::__set('password', $value);
-        }
+        }    
     }
 
     public function __construct(PDO $db, array $fields = [])
