@@ -2,17 +2,82 @@
 
 namespace Model;
 
+use Core\Entity;
+use Core\ORM;
 use PDO;
 
-class UserModel
+class UserModel extends Entity
 {
     private PDO $db;
-    private string $email;
-    private string $password;
+    protected string $table = 'users';
+    protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
+    protected array $hiddenFields = ['password'];
 
-    public function __construct(PDO $db)
+    public int $id {
+        get => (int) parent::__get('id');
+    }
+
+    public ?string $created_at {
+        get => parent::__get('created_at');
+    }
+
+    public ?string $session_token {
+        get => parent::__get('session_token');
+    }
+
+    public string $first_name {
+        get => parent::__get('first_name');
+        set {
+            parent::__set('first_name', $value);
+        }
+    }
+
+    public string $last_name {
+        get => parent::__get('last_name');
+        set {
+            parent::__set('last_name', $value);
+        }
+    }
+
+    public string $email {
+        get => parent::__get('email');
+        set {
+            parent::__set('email', $value);
+        }
+    }
+
+    public string $password {
+        get {
+            throw new \LogicException('Password hashes are not readable.');
+        }
+        set {
+            $this->validatePasswordHash($value);
+            parent::__set('password', $value);
+        }    
+    }
+
+    public function __construct(PDO $db, array $fields = [])
     {
+        $allowedFields = ['id', 'first_name', 'last_name', 'email', 'password', 'created_at', 'session_token'];
+
+        if (array_diff(array_keys($fields), $allowedFields) !== []) {
+            throw new \InvalidArgumentException('Champ utilisateur inconnu.');
+        }
+
+        $this->orm = new ORM($db);
+
+        parent::__construct($fields);
+        if (array_key_exists('password', $this->fields)) {
+            $this->validatePasswordHash($this->fields['password']);
+        }
         $this->db = $db;
+    }
+
+    private function validatePasswordHash(mixed $hash): void
+    {
+        if (!is_string($hash) || password_get_info($hash)['algo'] === null) {
+            throw new \InvalidArgumentException('Un hash de mot de passe valide est requis.');
+        }
     }
 
     public function findByEmail(string $email): ?array
@@ -62,21 +127,20 @@ class UserModel
         string $email,
         ?string $passwordHash = null
     ): bool {
-        $statement = $this->db->prepare(
-            'UPDATE users
-             SET first_name = :first_name, last_name = :last_name, email = :email,
-                 password = COALESCE(:password, password)
-             WHERE id = :id'
-        );
-        $statement->execute([
+        $fields = [
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $email,
-            'password' => $passwordHash,
-            'id' => $id,
-        ]);
+        ];
 
-        return $statement->rowCount() > 0;
+        if ($passwordHash !== null) {
+            $this->validatePasswordHash($passwordHash);
+            $fields['password'] = $passwordHash;
+        }
+
+        $orm = new ORM($this->db);
+
+        return $orm->update('users', $id, $fields);
     }
 
     public function delete(int $id): bool
@@ -87,27 +151,4 @@ class UserModel
         return $statement->rowCount() > 0;
     }
 
-    public function save(
-        string $firstName,
-        string $lastName,
-        string $email,
-        string $passwordHash
-    ): int {
-        $this->email = $email;
-        $this->password = $passwordHash;
-
-        $statement = $this->db->prepare(
-            'INSERT INTO users (first_name, last_name, email, password)
-             VALUES (:first_name, :last_name, :email, :password)'
-        );
-
-        $statement->execute([
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'email' => $this->email,
-            'password' => $this->password,
-        ]);
-
-        return (int) $this->db->lastInsertId();
-    }
 }
