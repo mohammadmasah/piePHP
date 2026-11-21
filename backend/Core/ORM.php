@@ -127,7 +127,12 @@ class ORM
             foreach ($where as $column => $value) {
                 $this->validateIdentifier((string) $column);
 
-                if (!is_scalar($value) && $value !== null) {
+                if ($value === null) {
+                    $conditions[] = sprintf("`%s` IS NULL", $column);
+                    continue;
+                }
+
+                if (!is_scalar($value)) {
                     throw new InvalidArgumentException("Filter values must be scalar.");
                 }
 
@@ -158,7 +163,10 @@ class ORM
 
         $limitSql = "";
         if ($limit !== "" && $limit !== null) {
-            if (!is_int($limit) && !(is_string($limit) && ctype_digit($limit))) {
+            if (
+                (!is_int($limit) && !(is_string($limit) && ctype_digit($limit)))
+                || (int) $limit < 0
+            ) {
                 throw new InvalidArgumentException("LIMIT must be a non-negative integer.");
             }
             $limitSql = " LIMIT " . (int) $limit;
