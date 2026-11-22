@@ -8,10 +8,12 @@ use PDO;
 class ORM
 {
     private PDO $db;
+    private array $relations;
 
-    public function __construct(PDO $db)
+    public function __construct(PDO $db, array $relations = [])
     {
         $this->db = $db;
+        $this->relations = $relations;
     }
 
 
@@ -50,16 +52,61 @@ class ORM
 
         $statement = $this->db->prepare(
             sprintf(
-                "SELECT * FROM `%s` WHERE `id` = :id LIMIT 1",
-                $table
+                "SELECT * FROM `%s`WHERE `id`= :id LIMIT 1",
+            $table
             )
         );
 
-        $statement->execute(["id" => $id,]);
-
+        $statement->execute(["id" => $id]);
         $record = $statement->fetch(PDO::FETCH_ASSOC);
 
-        return $record === false ? null : $record;
+        if ($record === false) {
+            return null;
+        }
+
+        return $this->loadRelations($table, $record);
+    }
+
+    public function loadRelations(string $table, array $record): array
+    {
+        foreach ($this->relations as $relation) {
+            if (
+                !is_string($relation)
+                || !preg_match(
+                    '/\A(has many|has one) ([A-Za-z_][A-Za-z0-9_]*)\z/',
+                    $relation,
+                    $matches
+                )
+            ) {
+                throw new InvalidArgumentException("Invalid relation definition.");
+            }
+
+            $type = $matches[1];
+            $relatedName = $matches[2];
+            $relatedOrm = new self($this->db);
+
+            if ($type === "has many") {
+                $foreignKey = rtrim($table, "s") . "_id";
+                $this->validateIdentifier($foreignKey);
+
+                $record[$relatedName] = $relatedOrm->find($relatedName, [
+                    "WHERE" => [$foreignKey => $record["id"]]
+                ]);
+
+                continue;
+            }
+
+            $foreignKey = $relatedName . "_id";
+            $relatedTable = $relatedName . "s";
+            $this->validateIdentifier($foreignKey);
+            $this->validateIdentifier($relatedTable);
+
+            $relatedId = $record[$foreignKey] ?? null;
+            $record[$relatedName] = $relatedId === null
+                ? null
+                : $relatedOrm->read($relatedTable, (int) $relatedId);
+        }
+        return $record;
     }
 
     public function update(string $table, int $id, array $fields): bool
@@ -183,7 +230,13 @@ class ORM
         $statement = $this->db->prepare($sql);
         $statement->execute($values);
 
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        $records = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($records as $index => $record) {
+            $records[$index] = $this->loadRelations($table, $record);
+        }
+
+        return $records;
     }
 
 

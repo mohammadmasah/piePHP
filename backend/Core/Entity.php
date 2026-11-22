@@ -27,6 +27,19 @@ class Entity
         $this->fields = $fields;
     }
 
+    public static function getRelations(): array
+    {
+        $modelClass = new \ReflectionClass(static::class);
+
+        if (!$modelClass->hasProperty("relations")) {
+            return [];
+        }
+
+        $relations = $modelClass->getProperty("relations");
+        $relations->setAccessible(true);
+        return $relations->getValue();
+    }
+
     public function __get(string $name): mixed
     {
         if (!array_key_exists($name, $this->fields)) {
