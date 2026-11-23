@@ -36,7 +36,6 @@ class Entity
         }
 
         $relations = $modelClass->getProperty("relations");
-        $relations->setAccessible(true);
         return $relations->getValue();
     }
 
