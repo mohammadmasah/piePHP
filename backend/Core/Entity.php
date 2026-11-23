@@ -10,6 +10,12 @@ class Entity
     protected array $writableFields = [];
     protected array $hiddenFields = [];
 
+    /**
+     * Initializes an entity from fields or loads it when a positive id is supplied.
+     * 
+     * @param array<string, mixed> $fields Initial values or an id used to load a record.
+     */
+
     public function __construct(array $fields = [])
     {
         if (array_key_exists('id', $fields)) {
@@ -27,6 +33,12 @@ class Entity
         $this->fields = $fields;
     }
 
+    /**
+     * Reads relation metadata declared by the concrete Entity subclass.
+     * 
+     * @return array<int, string|array<string, string>> Relation definitions for its ORM.
+     */
+
     public static function getRelations(): array
     {
         $modelClass = new \ReflectionClass(static::class);
@@ -39,6 +51,12 @@ class Entity
         $relations->setAccessible(true);
         return $relations->getValue();
     }
+
+    /**
+     * Reads a stored field unless it is unknown or marked as hidden.
+     * 
+     * @throws \InvalidArgumentException When the field is unknown or hidden.
+     */
 
     public function __get(string $name): mixed
     {
@@ -53,6 +71,12 @@ class Entity
         return $this->fields[$name];
     }
 
+    /**
+     * Updates an existing non-id field in memory.
+     * 
+     * @throws \InvalidArgumentException When the field is unknown or is the record id.
+     */
+
     public function __set(string $name, mixed $value): void
     {
         if (!array_key_exists($name, $this->fields) || $name === 'id') {
@@ -61,6 +85,12 @@ class Entity
 
         $this->fields[$name] = $value;
     }
+
+    /**
+     * Persists writable fields by inserting a new record or updating an existing one.
+     * 
+     * @return int|bool New record id or whether an existing record was changed.
+     */
 
     public function save(): int|bool
     {
