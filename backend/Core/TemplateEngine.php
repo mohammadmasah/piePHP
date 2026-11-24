@@ -19,4 +19,34 @@ class TemplateEngine
 
         return $compiled;
     }
+
+    /** Execute a trusted template and return its HTML output. */
+    public function render(string $template, array $scope = []): string
+    {
+        $compiled = $this->compile($template);
+        $compiledFile = tempnam(sys_get_temp_dir(), 'piephp-view-');
+
+        if ($compiledFile === false) {
+            throw new \RuntimeException('Cannot create the compiled template file.');
+        }
+
+        $bufferLevel = ob_get_level();
+
+        try {
+            if (file_put_contents($compiledFile, $compiled) === false) {
+                throw new \RuntimeException('Cannot write the compiled template.');
+            }
+
+            extract($scope, EXTR_SKIP);
+            ob_start();
+            include $compiledFile;
+
+            return ob_get_clean();
+        } finally {
+            while (ob_get_level() > $bufferLevel) {
+                ob_end_clean();
+            }
+            unlink($compiledFile);
+        }
+    }
 }
