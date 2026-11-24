@@ -8,21 +8,23 @@ class TemplateEngine
     public function compile(string $template): string
     {
         // Match balanced parentheses while preserving quoted strings.
-        $conditionPattern = <<<'REGEX'
-~@(if|elseif)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
+        $expressionPattern = <<<'REGEX'
+~@(if|elseif|foreach)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
 REGEX;
 
         $compiled = preg_replace(
             [
-                $conditionPattern,
+                $expressionPattern,
                 '/@else\b/',
                 '/@endif\b/',
+                '/@endforeach\b/',
                 '/\{\{\s*(.*?)\s*\}\}/s',
             ],
             [
                 '<?php $1 $2: ?>',
                 '<?php else: ?>',
                 '<?php endif; ?>',
+                '<?php endforeach; ?>',
                 '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
             ],
             $template
