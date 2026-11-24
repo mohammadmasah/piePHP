@@ -30,4 +30,7 @@ Nous autorisons une seule entrée d'historique par couple utilisateur/film grâc
 Nous avons importé les données sur MySQL et répété l'import sans doublons.
 Nous avons vérifié la lecture des quatre relations via Entity/ORM : Film → Genre,
 Genre → Films, User → Historiques et Historique → Film.
-Les règles de suppression ci-dessus sont définies dans le schéma ; leur comportement n'a pas encore été testé ici.
+Nous avons aussi vérifié sur MySQL la modification d'un film via `Entity::save()`,
+le refus de supprimer un genre utilisé (`RESTRICT`) et la suppression des historiques
+avec leur film ou leur utilisateur (`CASCADE`). Les tests utilisent des transactions
+annulées par `ROLLBACK` ; le titre original du film est vérifié après annulation.

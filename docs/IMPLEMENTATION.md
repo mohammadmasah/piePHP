@@ -69,7 +69,9 @@ Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
 - Nous avons ajouté un jeu de démonstration réexécutable : trois genres,
   trois films fictifs, un compte local et deux historiques.
 - Nous avons vérifié sur MySQL les imports sans doublons et la lecture des quatre
-  relations via Entity/ORM. Les comportements de suppression restent à tester.
+  relations via Entity/ORM. Nous avons aussi validé la modification d'un film,
+  le refus de supprimer un genre utilisé et les deux suppressions en cascade des
+  historiques. Les modifications de test ont été annulées par `ROLLBACK`.
 
 Les fonctionnalités des contrôleurs et les pages My Cinema restent à développer.
 Les commandes d'import et les détails figurent dans le
