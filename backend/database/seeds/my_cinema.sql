@@ -44,3 +44,18 @@ WHERE name = 'Science-fiction'
   AND NOT EXISTS (
       SELECT 1 FROM films WHERE title = 'Au-delà des étoiles' AND director = 'Louise Robert' AND release_year = 2025
   );
+
+-- Add two watched films for the demo user without duplicate history entries.
+INSERT INTO historiques (user_id, film_id)
+SELECT users.id, films.id
+FROM users
+CROSS JOIN films
+WHERE users.email = 'demo@piephp.test'
+  AND (
+      (films.title = 'Le voyage inattendu' AND films.director = 'Camille Martin' AND films.release_year = 2024)
+      OR (films.title = 'Au-delà des étoiles' AND films.director = 'Louise Robert' AND films.release_year = 2025)
+  )
+  AND NOT EXISTS (
+      SELECT 1 FROM historiques
+      WHERE historiques.user_id = users.id AND historiques.film_id = films.id
+  );
