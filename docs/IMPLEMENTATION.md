@@ -1,4 +1,4 @@
-# Inscription — décisions et réalisation
+# Implémentation — décisions et réalisation
 
 ## Parcours MVC
 
@@ -55,3 +55,26 @@ L’intégration se fait dans `dev` après validation.
 
 Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
 [carte Login](https://trello.com/c/gv3AWyVE).
+
+## Moteur de templates — carte 17
+
+Nous développons `Core\TemplateEngine`, inspiré de la syntaxe Blade.
+`compile()` transforme les balises en PHP ; `render()` exécute le résultat et
+retourne le HTML. Le Controller traite la vue, puis le layout, et conserve
+la réponse pour un affichage unique dans son destructeur.
+
+- `{{ expression }}` affiche une valeur avec `htmlentities`, `ENT_QUOTES`,
+  `ENT_SUBSTITUTE` et l'encodage UTF-8.
+- Nous prenons en charge `@if`, `@elseif`, `@else`, `@endif`, `@foreach`,
+  `@endforeach`, `@isset`, `@endisset`, `@empty` et `@endempty`.
+- Les expressions acceptent les parenthèses imbriquées et les chaînes entre
+  guillemets. Les remplacements sont effectués en une passe.
+- Les templates sont du code de confiance écrit par les développeurs ; les
+  valeurs utilisateur sont transmises dans le tableau de variables du rendu.
+- Le fichier PHP temporaire et les buffers ouverts par le moteur sont nettoyés,
+  y compris en cas d'exception. Aucun cache persistant n'est implémenté.
+
+La page `/` illustre les balises avec des données fictives. L'inscription,
+qui utilise encore directement `require`, ne passe pas par ce moteur.
+Nous avons vérifié 18 cas de compilation/rendu et le rendu unique du Controller.
+Suivi : [carte TemplateEngine](https://trello.com/c/XZKGlqNc).
