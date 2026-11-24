@@ -15,8 +15,6 @@ abstract class Controller
 
     protected function render($viewName, $scope = [])
     {
-        extract($scope, EXTR_SKIP);
-
         $controllerPath = str_replace("\\", "/", get_class($this));
         $controllerName = str_replace("Controller", "", basename($controllerPath));
         $viewPath = dirname(__DIR__)
@@ -27,13 +25,18 @@ abstract class Controller
             $viewPath = dirname(__DIR__) . "/src/View/Error/404.php";
         }
 
-        ob_start();
-        include $viewPath;
-        $viewContent = ob_get_clean();
+        $engine = new TemplateEngine();
+        $template = file_get_contents($viewPath);
+        $layout = file_get_contents(dirname(__DIR__) . "/src/View/index.php");
 
-        ob_start();
-        include dirname(__DIR__) . "/src/View/index.php";
-        $this->_render = ob_get_clean();
+        if ($template === false || $layout === false) {
+            throw new \RuntimeException('Cannot read the view or layout.');
+        }
+
+        $viewContent = $engine->render($template, $scope);
+        $this->_render = $engine->render($layout, array_merge($scope, [
+            'viewContent' => $viewContent,
+        ]));
     }
 
     public function __destruct()
