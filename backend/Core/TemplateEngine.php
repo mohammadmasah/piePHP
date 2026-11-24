@@ -7,42 +7,33 @@ class TemplateEngine
     /** Compile template expressions and supported directives into PHP. */
     public function compile(string $template): string
     {
-        // Match balanced parentheses while preserving quoted strings.
-        $expressionPattern = <<<'REGEX'
-~@(if|elseif|foreach|isset|empty)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
+        // Compile each tag once; preserve quoted text and balanced parentheses.
+        $pattern = <<<'REGEX'
+~\{\{\s*(?<expression>(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?!\}\}).)*?)\s*\}\}
+|@(?<opening>if|elseif|foreach|isset|empty)\b\s*(?<arguments>\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?&arguments))*\))
+|@(?<closing>else|endif|endforeach|endisset|endempty)\b~sx
 REGEX;
 
-        $compiled = preg_replace_callback($expressionPattern, static function (array $matches): string {
-            if (in_array($matches[1], ['isset', 'empty'], true)) {
-                return '<?php if (' . $matches[1] . $matches[2] . '): ?>';
+        $compiled = preg_replace_callback($pattern, static function (array $matches): string {
+            if ($matches['expression'] !== null) {
+                return '<?= htmlentities((string) (' . $matches['expression']
+                    . '), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>';
             }
 
-            return '<?php ' . $matches[1] . ' ' . $matches[2] . ': ?>';
-        }, $template);
+            if ($matches['opening'] !== null) {
+                if (in_array($matches['opening'], ['isset', 'empty'], true)) {
+                    return '<?php if (' . $matches['opening'] . $matches['arguments'] . '): ?>';
+                }
 
-        if ($compiled === null) {
-            throw new \RuntimeException('Template compilation failed.');
-        }
+                return '<?php ' . $matches['opening'] . ' ' . $matches['arguments'] . ': ?>';
+            }
 
-        $compiled = preg_replace(
-            [
-                '/@else\b/',
-                '/@endif\b/',
-                '/@endforeach\b/',
-                '/@endisset\b/',
-                '/@endempty\b/',
-                '/\{\{\s*(.*?)\s*\}\}/s',
-            ],
-            [
-                '<?php else: ?>',
-                '<?php endif; ?>',
-                '<?php endforeach; ?>',
-                '<?php endif; ?>',
-                '<?php endif; ?>',
-                '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
-            ],
-            $compiled
-        );
+            return match ($matches['closing']) {
+                'else' => '<?php else: ?>',
+                'endforeach' => '<?php endforeach; ?>',
+                default => '<?php endif; ?>',
+            };
+        }, $template, -1, $count, PREG_UNMATCHED_AS_NULL);
 
         if ($compiled === null) {
             throw new \RuntimeException('Template compilation failed.');
