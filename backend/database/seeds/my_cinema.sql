@@ -1,5 +1,12 @@
 USE piephp;
 
+-- Local demo account only; password: CinemaDemo2026!
+-- Keep existing accounts unchanged when rerunning this seed.
+INSERT INTO users (first_name, last_name, email, password)
+SELECT 'Demo', 'Cinema', 'demo@piephp.test',
+       '$argon2id$v=19$m=65536,t=4,p=1$NnhJOEo4c3lYYlNZU2pwZQ$oAkZxQQN1S1zxsnWau5KaZlSHbg2Qxgd0H0oFx49iMo'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'demo@piephp.test');
+
 -- Add demo genres without duplicating existing names.
 INSERT INTO genres (name)
 SELECT 'Comédie'
