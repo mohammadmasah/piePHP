@@ -4,12 +4,20 @@ namespace Core;
 
 class TemplateEngine
 {
-    /** Compile escaped template expressions into PHP. */
+    /** Compile template expressions and supported directives into PHP. */
     public function compile(string $template): string
     {
         $compiled = preg_replace(
-            '/\{\{\s*(.*?)\s*\}\}/s',
-            '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
+            [
+                '/@else\b/',
+                '/@endif\b/',
+                '/\{\{\s*(.*?)\s*\}\}/s',
+            ],
+            [
+                '<?php else: ?>',
+                '<?php endif; ?>',
+                '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
+            ],
             $template
         );
 
