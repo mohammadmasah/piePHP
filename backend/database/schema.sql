@@ -31,3 +31,16 @@ CREATE TABLE IF NOT EXISTS genres (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Each film belongs to one genre; keep genres referenced by films.
+CREATE TABLE IF NOT EXISTS films (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    genre_id INT UNSIGNED NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    director VARCHAR(100),
+    duration SMALLINT UNSIGNED,
+    release_year SMALLINT UNSIGNED,
+    CONSTRAINT fk_films_genre FOREIGN KEY (genre_id)
+        REFERENCES genres(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
