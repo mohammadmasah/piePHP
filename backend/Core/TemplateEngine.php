@@ -7,13 +7,20 @@ class TemplateEngine
     /** Compile template expressions and supported directives into PHP. */
     public function compile(string $template): string
     {
+        // Match balanced parentheses while preserving quoted strings.
+        $conditionPattern = <<<'REGEX'
+~@(if|elseif)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
+REGEX;
+
         $compiled = preg_replace(
             [
+                $conditionPattern,
                 '/@else\b/',
                 '/@endif\b/',
                 '/\{\{\s*(.*?)\s*\}\}/s',
             ],
             [
+                '<?php $1 $2: ?>',
                 '<?php else: ?>',
                 '<?php endif; ?>',
                 '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
