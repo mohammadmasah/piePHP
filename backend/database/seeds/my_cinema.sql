@@ -12,3 +12,28 @@ WHERE NOT EXISTS (SELECT 1 FROM genres WHERE name = 'Drame');
 INSERT INTO genres (name)
 SELECT 'Science-fiction'
 WHERE NOT EXISTS (SELECT 1 FROM genres WHERE name = 'Science-fiction');
+
+-- Resolve genre IDs by name and skip existing demo films.
+INSERT INTO films (genre_id, title, description, director, duration, release_year)
+SELECT id, 'Le voyage inattendu', 'Une aventure comique entre amis.', 'Camille Martin', 95, 2024
+FROM genres
+WHERE name = 'Comédie'
+  AND NOT EXISTS (
+      SELECT 1 FROM films WHERE title = 'Le voyage inattendu' AND director = 'Camille Martin' AND release_year = 2024
+  );
+
+INSERT INTO films (genre_id, title, description, director, duration, release_year)
+SELECT id, 'Un nouveau départ', 'Une famille reconstruit sa vie dans une nouvelle ville.', 'Alex Bernard', 110, 2023
+FROM genres
+WHERE name = 'Drame'
+  AND NOT EXISTS (
+      SELECT 1 FROM films WHERE title = 'Un nouveau départ' AND director = 'Alex Bernard' AND release_year = 2023
+  );
+
+INSERT INTO films (genre_id, title, description, director, duration, release_year)
+SELECT id, 'Au-delà des étoiles', 'Un équipage explore une planète inconnue.', 'Louise Robert', 125, 2025
+FROM genres
+WHERE name = 'Science-fiction'
+  AND NOT EXISTS (
+      SELECT 1 FROM films WHERE title = 'Au-delà des étoiles' AND director = 'Louise Robert' AND release_year = 2025
+  );
