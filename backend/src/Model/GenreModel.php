@@ -11,10 +11,12 @@ class GenreModel extends Entity
     protected string $table = 'genres';
     protected array $writableFields = ['name'];
 
-    /** Configure genre persistence before loading entity fields. */
+    private static array $relations = ['has many films'];
+
+    /** Configure genre persistence and load its films when reading. */
     public function __construct(PDO $db, array $fields = [])
     {
-        $this->orm = new ORM($db);
+        $this->orm = new ORM($db, static::getRelations());
         parent::__construct($fields);
     }
 }
