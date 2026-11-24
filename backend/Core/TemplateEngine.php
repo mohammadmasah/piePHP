@@ -9,25 +9,39 @@ class TemplateEngine
     {
         // Match balanced parentheses while preserving quoted strings.
         $expressionPattern = <<<'REGEX'
-~@(if|elseif|foreach)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
+~@(if|elseif|foreach|isset|empty)\b\s*(\((?:[^()'"]++|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|(?2))*\))~s
 REGEX;
+
+        $compiled = preg_replace_callback($expressionPattern, static function (array $matches): string {
+            if (in_array($matches[1], ['isset', 'empty'], true)) {
+                return '<?php if (' . $matches[1] . $matches[2] . '): ?>';
+            }
+
+            return '<?php ' . $matches[1] . ' ' . $matches[2] . ': ?>';
+        }, $template);
+
+        if ($compiled === null) {
+            throw new \RuntimeException('Template compilation failed.');
+        }
 
         $compiled = preg_replace(
             [
-                $expressionPattern,
                 '/@else\b/',
                 '/@endif\b/',
                 '/@endforeach\b/',
+                '/@endisset\b/',
+                '/@endempty\b/',
                 '/\{\{\s*(.*?)\s*\}\}/s',
             ],
             [
-                '<?php $1 $2: ?>',
                 '<?php else: ?>',
                 '<?php endif; ?>',
                 '<?php endforeach; ?>',
+                '<?php endif; ?>',
+                '<?php endif; ?>',
                 '<?= htmlentities((string) ($1), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>',
             ],
-            $template
+            $compiled
         );
 
         if ($compiled === null) {
