@@ -46,3 +46,8 @@ Router::connect("/genres/update", [
     "controller" => "Genre",
     "action" => "update",
 ]);
+
+Router::connect("/genres/delete", [
+    "controller" => "Genre",
+    "action" => "delete",
+]);

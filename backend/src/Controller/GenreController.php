@@ -9,6 +9,58 @@ use Model\GenreModel;
 // Handle genre actions through the base MVC controller.
 class GenreController extends Controller
 {
+    // Show confirmation on GET and delete only on POST.
+    public function deleteAction(): void
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            http_response_code(404);
+            $this->render('index', ['genres' => [], 'message' => 'Genre introuvable.']);
+            return;
+        }
+
+        try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $genre = new GenreModel(Database::connect($config), ['id' => $id]);
+        } catch (\Throwable $error) {
+            $notFound = $error instanceof \RuntimeException
+                && $error->getMessage() === 'Enregistrement introuvable.';
+            http_response_code($notFound ? 404 : 503);
+            $this->render('index', [
+                'genres' => [],
+                'message' => $notFound ? 'Genre introuvable.' : 'Impossible de charger le genre. Veuillez réessayer plus tard.',
+            ]);
+            return;
+        }
+
+        $message = '';
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            try {
+                if (!$genre->delete()) {
+                    throw new \RuntimeException('Genre deletion failed.');
+                }
+                header('Location: ' . BASE_URI . '/genres', true, 303);
+                return;
+            } catch (\Throwable $error) {
+                if ($error instanceof \PDOException
+                    && ($error->errorInfo[0] ?? null) === '23000'
+                    && (int) ($error->errorInfo[1] ?? 0) === 1451) {
+                    http_response_code(409);
+                    $message = 'Ce genre est utilisé par des films et ne peut pas être supprimé.';
+                } else {
+                    http_response_code(503);
+                    $message = 'Impossible de supprimer le genre. Veuillez réessayer plus tard.';
+                }
+            }
+        }
+
+        $this->render('delete', ['id' => $id, 'name' => $genre->name, 'message' => $message]);
+    }
+
     // Load the selected genre to prefill the edit form.
     public function updateAction(): void
     {

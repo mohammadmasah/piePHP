@@ -20,6 +20,7 @@
                     <li>
                         <?= htmlspecialchars($genre['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                         <a href="<?= htmlspecialchars(BASE_URI . '/genres/update?id=' . (int) $genre['id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Modifier</a>
+                        <a href="<?= htmlspecialchars(BASE_URI . '/genres/delete?id=' . (int) $genre['id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Supprimer</a>
                     </li>
                 <?php endforeach; ?>
             </ul>
