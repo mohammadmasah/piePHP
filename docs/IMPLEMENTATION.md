@@ -73,8 +73,8 @@ Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
   le refus de supprimer un genre utilisé et les deux suppressions en cascade des
   historiques. Les modifications de test ont été annulées par `ROLLBACK`.
 
-Le point 06 de la carte 18 reste ouvert : nous vérifierons le parcours complet
-via les relations lors de l'intégration des pages Films et Historique (cartes 21 et 25).
+Le point 06 de la carte 18 reste ouvert : le parcours Film → Genre est validé
+dans les pages de la carte 21 ; le parcours Historique reste à vérifier dans la carte 25.
 Les commandes d'import et les détails figurent dans le
 [guide de la base de données](../backend/database/README.md).
 
@@ -98,8 +98,31 @@ Suivi : [carte 18](https://trello.com/c/OA1p5wxJ).
   la modification, le refus des noms composés uniquement d'espaces, l'annulation,
   la suppression d'un genre inutilisé et le refus de supprimer un genre utilisé.
 
-Les points 05 et 06 restent ouverts : nous vérifierons la sélection des genres
-dans les formulaires Film (cartes 22 et 23) et leur nom actualisé sur les fiches
-Film (carte 21). Les contrôles transversaux de sécurité relèvent de la carte 26.
+Le point 06 est validé : renommer Comédie en Comédie test a actualisé le genre
+affiché sur la fiche du film ; nous avons ensuite restauré le nom initial.
+Le point 05 reste ouvert : la sélection des genres dans les formulaires Film
+sera vérifiée dans les cartes 22 et 23. Les contrôles transversaux de sécurité
+relèvent de la carte 26.
 
 Suivi : [carte 20](https://trello.com/c/PY9P22dl).
+
+## Films — accueil et fiche détaillée (carte 21)
+
+- Nous avons relié `/` à `FilmController::indexAction()`. `FilmModel::findAll()`
+  charge les films par titre alphabétique et leur genre via Entity/ORM.
+- Chaque titre mène à `/films/show?id=…`. Le modèle charge le film par son id ;
+  la fiche affiche titre, genre, réalisateur, durée, année et description.
+  Les valeurs absentes ont un texte de remplacement et les textes sont échappés.
+- Un id invalide ou un film absent produit une réponse HTTP `404`. Une panne
+  de chargement produit `503` avec un message générique.
+- Nous avons vérifié dans le navigateur les trois films de démonstration,
+  les liens, une fiche complète et la mise à jour du nom du genre.
+  Nous avons confirmé le statut `404` d'un film absent avec `curl -I`.
+- Un test isolé de la vue avec une liste vide affiche
+  « Aucun film disponible pour le moment. », sans modifier la base.
+
+La checklist de développement est cochée ; la PR reste à faire relire avant intégration.
+Les fonctionnalités d'ajout, de modification et de suppression des films relèvent
+des cartes 22, 23 et 24 prises en charge par notre collègue.
+
+Suivi : [carte 21](https://trello.com/c/rCkvahrX).
