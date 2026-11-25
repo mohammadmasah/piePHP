@@ -3,11 +3,13 @@
 namespace Controller;
 
 use Core\Controller;
+use Core\Database;
+use Model\GenreModel;
 
 // Handle genre actions through the base MVC controller.
 class GenreController extends Controller
 {
-    // Validate the submitted name before displaying the form.
+    // Validate and save the submitted genre through the model.
     public function addAction(): void
     {
         $name = '';
@@ -21,7 +23,30 @@ class GenreController extends Controller
                 http_response_code(422);
                 $message = 'Le nom du genre doit contenir entre 1 et 100 caractères.';
             } else {
-                $message = 'Nom valide. Aucun genre n’a encore été enregistré.';
+                try {
+                    $configFile = dirname(__DIR__, 2) . '/config.local.json';
+                    if (!is_readable($configFile)) {
+                        throw new \RuntimeException('Local configuration unavailable.');
+                    }
+                    $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+                    $db = Database::connect($config);
+                    $genre = new GenreModel($db, ['name' => $name]);
+                    $genre->save();
+
+                    http_response_code(201);
+                    $message = 'Le genre a été ajouté avec succès.';
+                    $name = '';
+                } catch (\Throwable $error) {
+                    if ($error instanceof \PDOException
+                        && ($error->errorInfo[0] ?? null) === '23000'
+                        && (int) ($error->errorInfo[1] ?? 0) === 1062) {
+                        http_response_code(409);
+                        $message = 'Ce genre existe déjà.';
+                    } else {
+                        http_response_code(503);
+                        $message = 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
+                    }
+                }
             }
         }
 
