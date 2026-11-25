@@ -31,3 +31,8 @@ Router::connect("/logout", [
     "controller" => "User",
     "action" => "logout",
 ]);
+
+Router::connect("/genres/add", [
+    "controller" => "Genre",
+    "action" => "add",
+]);
