@@ -56,3 +56,8 @@ Router::connect("/films/show", [
     "controller" => "Film",
     "action" => "show",
 ]);
+
+Router::connect("/historique", [
+    "controller" => "Historique",
+    "action" => "index",
+]);
