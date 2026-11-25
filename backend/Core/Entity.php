@@ -67,7 +67,7 @@ class Entity
             throw new \InvalidArgumentException("Field is not readable: " . $name);
         }
 
-        return $this->fields[$name];
+        return $this->fields[$name]; 
     }
 
     /**
