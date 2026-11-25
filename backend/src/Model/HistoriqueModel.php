@@ -19,4 +19,17 @@ class HistoriqueModel extends Entity
         $this->orm = new ORM($db, static::getRelations());
         parent::__construct($fields);
     }
+
+    // Read only one user's history, including each referenced film.
+    public function findByUserId(int $userId): array
+    {
+        if ($userId <= 0) {
+            throw new \InvalidArgumentException('Identifiant utilisateur invalide.');
+        }
+
+        return $this->orm->find($this->table, [
+            'WHERE' => ['user_id' => $userId],
+            'ORDER BY' => 'id DESC',
+        ]);
+    }
 }
