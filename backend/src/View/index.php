@@ -10,6 +10,9 @@
     <?php elseif ($controllerName === 'Film') : ?>
         <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/films.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
     <?php endif; ?>
+    <?php if ($controllerName === 'User' && $viewName === 'login') : ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/login.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/partials/navbar.php'; ?>
