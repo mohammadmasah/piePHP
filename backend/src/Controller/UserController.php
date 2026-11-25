@@ -116,6 +116,10 @@ class UserController extends Controller
             exit;
         }
 
+        if (!isset($_SESSION["csrf_token"])) {
+            $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+        }
+
         try {
             $configPath = dirname(__DIR__, 2) . "/config.local.json";
             $config = json_decode(
@@ -142,6 +146,220 @@ class UserController extends Controller
         $this->render("show", [
             "user" => $user,
         ]);
+    }
+
+
+    public function updateAction(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION["user_id"])) {
+            header("Location: " . BASE_URI . "/login", true, 303);
+            exit;
+        }
+
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            return;
+        }
+
+        $email = $this->request->getPost("email");
+        $password = $this->request->getPost("password");
+        $csrfToken = $this->request->getPost("csrf_token");
+        $sessionToken = $_SESSION["csrf_token"] ?? null;
+
+        if (
+            !is_string($csrfToken)
+            || !is_string($sessionToken)
+            || !hash_equals($sessionToken, $csrfToken)
+        ) {
+            http_response_code(403);
+            echo "Invalid request.";
+            return;
+        }
+
+        if (!is_string($email) || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false) {
+            http_response_code(422);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "Please enter a valid email address.",
+                "alert"
+            );
+            return;
+        }
+
+        $email = trim($email);
+        $passwordHash = null;
+
+        if (is_string($password) && trim($password) !== "") {
+            $passwordPattern = "/\A(?=.*[A-Z])(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,30}\z/u";
+
+            if (preg_match($passwordPattern, $password) !== 1) {
+                http_response_code(422);
+                $this->renderProfileMessage(
+                    (int) $_SESSION["user_id"],
+                    "Password must be 8-30 characters and include an uppercase letter, a number and a special character.",
+                    "alert"
+                );
+                return;
+            }
+
+            $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
+        }
+
+        try {
+            $config = json_decode(
+                file_get_contents(dirname(__DIR__, 2) . "/config.local.json"),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            $userModel = new UserModel(Database::connect($config));
+            $currentUser = $userModel->findById((int) $_SESSION["user_id"]);
+
+            if ($currentUser === null) {
+                unset($_SESSION["user_id"]);
+                header("Location: " . BASE_URI . "/login", true, 303);
+                exit;
+            }
+
+            $userModel->update(
+                (int) $_SESSION["user_id"],
+                $currentUser["first_name"],
+                $currentUser["last_name"],
+                $email,
+                $passwordHash
+            );
+        } catch (\PDOException $error) {
+            if (
+                ($error->errorInfo[0] ?? null) === "23000"
+                && (int) ($error->errorInfo[1] ?? 0) === 1062
+            ) {
+                http_response_code(409);
+                $this->renderProfileMessage(
+                    (int) $_SESSION["user_id"],
+                    "This email address is already in use.",
+                    "alert"
+                );
+                return;
+            }
+
+            http_response_code(503);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "The profile could not be updated.",
+                "alert"
+            );
+            return;
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "The profile could not be updated.",
+                "alert"
+            );
+            return;
+        }
+
+        header("Location: " . BASE_URI . "/profile", true, 303);
+        exit;
+    }
+
+
+    private function renderProfileMessage(int $userId, string $message, string $messageRole = "status"): void
+    {
+        $config = json_decode(
+            file_get_contents(dirname(__DIR__, 2) . "/config.local.json"),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $userModel = new UserModel(Database::connect($config));
+        $user = $userModel->findById($userId);
+
+        if ($user === null) {
+            unset($_SESSION["user_id"]);
+            header("Location: " . BASE_URI . "/login", true, 303);
+            exit;
+        }
+
+        $this->render("show", [
+            "user" => $user,
+            "message" => $message,
+            "messageRole" => $messageRole,
+        ]);
+    }
+
+
+    public function deleteAction(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION["user_id"])) {
+            header("Location: " . BASE_URI . "/login", true, 303);
+            exit;
+        }
+
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            return;
+        }
+
+        $csrfToken = $this->request->getPost("csrf_token");
+        $sessionToken = $_SESSION["csrf_token"] ?? null;
+
+        if (
+            !is_string($csrfToken)
+            || !is_string($sessionToken)
+            || !hash_equals($sessionToken, $csrfToken)
+        ) {
+            http_response_code(403);
+            echo "Invalid request.";
+            return;
+        }
+        
+        if ($this->request->getPost("confirm_delete") !== "1") {
+            http_response_code(422);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "You must confirm the account deletion",
+                "alert"
+            );
+            return;
+        }
+
+        try {
+            $config = json_decode(
+                file_get_contents(dirname(__DIR__, 2) . "/config.local.json"),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            $userModel = new UserModel(Database::connect($config));
+            $deleted = $userModel->delete((int) $_SESSION["user_id"]);
+
+            if (!$deleted) {
+                http_response_code(404);
+                return;
+            }
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "The account could not be deleted",
+                "alert"
+            );
+            return;
+        }
+
+        $this->logoutAction();
     }
 
 
