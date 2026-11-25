@@ -9,6 +9,37 @@ use Model\GenreModel;
 // Handle genre actions through the base MVC controller.
 class GenreController extends Controller
 {
+    // Load the selected genre to prefill the edit form.
+    public function updateAction(): void
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            http_response_code(404);
+            $this->render('index', ['genres' => [], 'message' => 'Genre introuvable.']);
+            return;
+        }
+
+        try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $genre = new GenreModel(Database::connect($config), ['id' => $id]);
+        } catch (\Throwable $error) {
+            $notFound = $error instanceof \RuntimeException
+                && $error->getMessage() === 'Enregistrement introuvable.';
+            http_response_code($notFound ? 404 : 503);
+            $this->render('index', [
+                'genres' => [],
+                'message' => $notFound ? 'Genre introuvable.' : 'Impossible de charger le genre. Veuillez réessayer plus tard.',
+            ]);
+            return;
+        }
+
+        $this->render('update', ['id' => $id, 'name' => $genre->name, 'message' => '']);
+    }
+
     // Load genres for the management page.
     public function indexAction(): void
     {

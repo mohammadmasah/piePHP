@@ -41,3 +41,8 @@ Router::connect("/genres", [
     "controller" => "Genre",
     "action" => "index",
 ]);
+
+Router::connect("/genres/update", [
+    "controller" => "Genre",
+    "action" => "update",
+]);
