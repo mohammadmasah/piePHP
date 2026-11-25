@@ -9,6 +9,28 @@ use Model\GenreModel;
 // Handle genre actions through the base MVC controller.
 class GenreController extends Controller
 {
+    // Load genres for the management page.
+    public function indexAction(): void
+    {
+        $genres = [];
+        $message = '';
+
+        try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $model = new GenreModel(Database::connect($config));
+            $genres = $model->findAll();
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $message = 'Impossible de charger les genres. Veuillez réessayer plus tard.';
+        }
+
+        $this->render('index', ['genres' => $genres, 'message' => $message]);
+    }
+
     // Validate and save the submitted genre through the model.
     public function addAction(): void
     {
