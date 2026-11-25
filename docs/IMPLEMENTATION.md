@@ -73,8 +73,33 @@ Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
   le refus de supprimer un genre utilisé et les deux suppressions en cascade des
   historiques. Les modifications de test ont été annulées par `ROLLBACK`.
 
-Les fonctionnalités des contrôleurs et les pages My Cinema restent à développer.
+Le point 06 de la carte 18 reste ouvert : nous vérifierons le parcours complet
+via les relations lors de l'intégration des pages Films et Historique (cartes 21 et 25).
 Les commandes d'import et les détails figurent dans le
 [guide de la base de données](../backend/database/README.md).
 
 Suivi : [carte 18](https://trello.com/c/OA1p5wxJ).
+
+## Gestion des genres (carte 20)
+
+- Nous affichons la liste alphabétique sur `/genres`. Les routes `/genres/add`,
+  `/genres/update?id=…` et `/genres/delete?id=…` permettent l'ajout, la modification
+  et la confirmation de suppression. Les écritures utilisent POST.
+- `GenreController` valide les entrées, `GenreModel` utilise Entity/ORM et les vues
+  affichent les données avec `htmlspecialchars()`, sans requête SQL.
+- Nous supprimons les espaces autour du nom et exigeons un texte UTF-8 de 1 à 100
+  caractères. La contrainte unique refuse les doublons avec un message dans le formulaire.
+- Le formulaire de modification affiche le nom actuel. Soumettre ce nom sans
+  changement ne provoque pas d'erreur.
+- La suppression nécessite une confirmation. Annuler conserve le genre ; un genre
+  référencé par un film reste protégé par `RESTRICT`. Après suppression, nous
+  redirigeons vers la liste avec une réponse `303`.
+- Nous avons vérifié dans le navigateur l'ajout, le doublon, le préremplissage,
+  la modification, le refus des noms composés uniquement d'espaces, l'annulation,
+  la suppression d'un genre inutilisé et le refus de supprimer un genre utilisé.
+
+Les points 05 et 06 restent ouverts : nous vérifierons la sélection des genres
+dans les formulaires Film (cartes 22 et 23) et leur nom actualisé sur les fiches
+Film (carte 21). Les contrôles transversaux de sécurité relèvent de la carte 26.
+
+Suivi : [carte 20](https://trello.com/c/PY9P22dl).
