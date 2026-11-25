@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Inscription — PiePHP</title>
+    <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/navbar.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
     <script src="<?= dirname(BASE_URI) ?>/frontend/js/register.js" defer></script>
 </head>
 <body>
+    <?php require dirname(__DIR__) . '/partials/navbar.php'; ?>
     <h1>Créer un compte</h1>
 
     <?php if (isset($message)) : ?>
