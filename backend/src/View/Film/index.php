@@ -17,7 +17,9 @@
             <ul>
                 <?php foreach ($films as $film) : ?>
                     <li>
-                        <strong><?= htmlspecialchars($film['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
+                    <a href="<?= htmlspecialchars(BASE_URI . '/films/show?id=' . (int) $film['id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                        <?= htmlspecialchars($film['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                    </a>
                         — <?= htmlspecialchars($film['genre']['name'] ?? 'Genre non renseigné', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                     </li>
                 <?php endforeach; ?>
