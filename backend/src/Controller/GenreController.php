@@ -37,7 +37,40 @@ class GenreController extends Controller
             return;
         }
 
-        $this->render('update', ['id' => $id, 'name' => $genre->name, 'message' => '']);
+        $name = $genre->name;
+        $message = '';
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $submittedName = $this->request->getPost('name');
+            $name = is_string($submittedName) ? trim($submittedName) : '';
+
+            if ($name === '' || !mb_check_encoding($name, 'UTF-8') || mb_strlen($name, 'UTF-8') > 100) {
+                http_response_code(422);
+                $message = 'Le nom du genre doit contenir entre 1 et 100 caractères.';
+            } else {
+                try {
+                    if ($name !== $genre->name) {
+                        $genre->name = $name;
+                        if (!$genre->save()) {
+                            throw new \RuntimeException('Genre update failed.');
+                        }
+                    }
+                    $message = 'Le genre a été modifié avec succès.';
+                } catch (\Throwable $error) {
+                    if ($error instanceof \PDOException
+                        && ($error->errorInfo[0] ?? null) === '23000'
+                        && (int) ($error->errorInfo[1] ?? 0) === 1062) {
+                        http_response_code(409);
+                        $message = 'Ce genre existe déjà.';
+                    } else {
+                        http_response_code(503);
+                        $message = 'Impossible de modifier le genre. Veuillez réessayer plus tard.';
+                    }
+                }
+            }
+        }
+
+        $this->render('update', ['id' => $id, 'name' => $name, 'message' => $message]);
     }
 
     // Load genres for the management page.
