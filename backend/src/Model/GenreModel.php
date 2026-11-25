@@ -19,4 +19,10 @@ class GenreModel extends Entity
         $this->orm = new ORM($db, static::getRelations());
         parent::__construct($fields);
     }
+
+    // List genres alphabetically with their configured relations.
+    public function findAll(): array
+    {
+        return $this->orm->find($this->table, ['ORDER BY' => 'name ASC']);
+    }
 }
