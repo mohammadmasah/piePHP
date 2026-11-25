@@ -1,0 +1,42 @@
+/* Simple styling for the film list and detail pages. */
+body {
+    margin: 0;
+    background: #f3f4f6;
+    color: #263244;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.films-page {
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.films-page h1 { margin-top: 0; font-size: 26px; }
+.films-page h2 { margin-top: 28px; font-size: 20px; }
+.films-page a { color: #2456a6; }
+.films-page a:hover { text-decoration-thickness: 2px; }
+.films-page a:focus-visible { outline: 3px solid #2456a6; outline-offset: 3px; }
+
+.film-list { padding: 0; list-style: none; }
+.film-list li { padding: 16px 0; border-bottom: 1px solid #e0e4ea; }
+.film-list a { display: inline-block; font-weight: bold; }
+
+.films-page dl { margin: 24px 0; }
+.films-page dt { margin-top: 14px; font-weight: bold; }
+.films-page dd { margin: 3px 0 0; color: #455367; }
+.films-page [role="alert"] {
+    padding: 12px;
+    border-left: 4px solid #b42332;
+    background: #fff1f2;
+}
+
+@media (max-width: 800px) {
+    .films-page { margin: 16px; padding: 20px; }
+    .films-page h1 { font-size: 23px; }
+}

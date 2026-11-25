@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/navbar.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
     <?php if ($controllerName === 'Genre') : ?>
         <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/genres.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <?php elseif ($controllerName === 'Film') : ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URI . '/webroot/css/films.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
     <?php endif; ?>
 </head>
 <body>
