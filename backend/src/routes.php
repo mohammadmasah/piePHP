@@ -13,7 +13,7 @@ Router::connect("/user/add", [
 ]);
 
 Router::connect("/", [
-    "controller" => "App",
+    "controller" => "Film",
     "action" => "index",
 ]);
 
