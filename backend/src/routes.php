@@ -51,3 +51,8 @@ Router::connect("/genres/delete", [
     "controller" => "Genre",
     "action" => "delete",
 ]);
+
+Router::connect("/films/show", [
+    "controller" => "Film",
+    "action" => "show",
+]);
