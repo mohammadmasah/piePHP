@@ -13,6 +13,9 @@ class UserModel extends Entity
     protected array $writableFields = ['first_name', 'last_name', 'email', 'password'];
     protected array $hiddenFields = ['password'];
 
+    // Load the user's watched-film history when reading the entity.
+    private static array $relations = ['has many historiques'];
+
     public int $id {
         get => (int) parent::__get('id');
     }
@@ -64,7 +67,7 @@ class UserModel extends Entity
             throw new \InvalidArgumentException('Champ utilisateur inconnu.');
         }
 
-        $this->orm = new ORM($db);
+        $this->orm = new ORM($db, static::getRelations());
 
         parent::__construct($fields);
         if (array_key_exists('password', $this->fields)) {
