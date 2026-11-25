@@ -21,4 +21,10 @@ class FilmModel extends Entity
         $this->orm = new ORM($db, static::getRelations());
         parent::__construct($fields);
     }
+
+    // List films alphabetically with their genre.
+    public function findAll(): array
+    {
+        return $this->orm->find($this->table, ['ORDER BY' => 'title ASC']);
+    }
 }
