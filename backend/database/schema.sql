@@ -25,3 +25,35 @@ CREATE TABLE IF NOT EXISTS comments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_comments_article FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Store unique genre names for film classification.
+CREATE TABLE IF NOT EXISTS genres (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Each film belongs to one genre; keep genres referenced by films.
+CREATE TABLE IF NOT EXISTS films (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    genre_id INT UNSIGNED NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    director VARCHAR(100),
+    duration SMALLINT UNSIGNED,
+    release_year SMALLINT UNSIGNED,
+    CONSTRAINT fk_films_genre FOREIGN KEY (genre_id)
+        REFERENCES genres(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Record watched films per user; remove entries when their user or film is deleted.
+CREATE TABLE IF NOT EXISTS historiques (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    film_id INT UNSIGNED NOT NULL,
+    watched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_historiques_user_film (user_id, film_id),
+    CONSTRAINT fk_historiques_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_historiques_film FOREIGN KEY (film_id)
+        REFERENCES films(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
