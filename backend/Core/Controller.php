@@ -8,10 +8,26 @@ abstract class Controller
 
     protected $request;
 
+    /**
+     * Initializes the request object shared by controller actions.
+     * 
+     * Emits the buffered response created by render().
+     */
+
     public function __construct()
     {
         $this->request = new Request();
     }
+
+    /**
+     * Renders a controller view inside the shared layout.
+     * 
+     * The response is buffered and emitted when the controller is destroyed.
+     * 
+     * @param string $viewName View filename without its extension.
+     * @param array<string, mixed> $scope Variables made available to the view.
+     * @return void
+     */
 
     protected function render($viewName, $scope = [])
     {
@@ -38,6 +54,12 @@ abstract class Controller
             'viewContent' => $viewContent,
         ]));
     }
+
+    /**
+     * Initializes the request object shared by controller actions.
+     * 
+     * Emits the buffered response created by render().
+     */
 
     public function __destruct()
     {
