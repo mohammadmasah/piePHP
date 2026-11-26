@@ -66,3 +66,8 @@ Router::connect("/historique/add", [
     "controller" => "Historique",
     "action" => "add",
 ]);
+
+Router::connect("/historique/delete", [
+    "controller" => "Historique",
+    "action" => "delete",
+]);

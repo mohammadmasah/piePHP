@@ -10,6 +10,58 @@ use Model\FilmModel;
 // Handle watch-history actions through the base MVC controller.
 class HistoriqueController extends Controller
 {
+    // Remove an owned history entry through a protected POST request.
+    public function deleteAction(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+        $userId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($userId === false) {
+            header('Location: ' . BASE_URI . '/login', true, 303);
+            return;
+        }
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            return;
+        }
+
+        $token = $this->request->getPost('csrf_token');
+        $sessionToken = $_SESSION['csrf_token'] ?? null;
+        if (!is_string($token) || !is_string($sessionToken) || $sessionToken === '' || !hash_equals($sessionToken, $token)) {
+            http_response_code(403);
+            $this->render('index', ['historiques' => [], 'message' => 'Requête invalide. Rechargez votre historique.']);
+            return;
+        }
+        $id = filter_var($this->request->getPost('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            http_response_code(404);
+            $this->render('../Error/404');
+            return;
+        }
+
+        try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $model = new HistoriqueModel(Database::connect($config));
+            if (!$model->deleteForUser($id, $userId)) {
+                http_response_code(404);
+                $this->render('../Error/404');
+                return;
+            }
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $this->render('index', ['historiques' => [], 'message' => 'Impossible de retirer le film. Veuillez réessayer plus tard.']);
+            return;
+        }
+
+        header('Location: ' . BASE_URI . '/historique', true, 303);
+    }
+
     // Record a watched film for the authenticated user only.
     public function addAction(): void
     {
