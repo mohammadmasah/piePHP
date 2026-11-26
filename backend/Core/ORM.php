@@ -10,12 +10,28 @@ class ORM
     private PDO $db;
     private array $relations;
 
+    /**
+     * Creates an ORM with a database connection and relation definitions.
+     * 
+     * Relation definitions are direct-relation strings or pivot descriptors.
+     * 
+     * @param array<int, string|array<string, string>> $relations
+     */
+
     public function __construct(PDO $db, array $relations = [])
     {
         $this->db = $db;
         $this->relations = $relations;
     }
 
+
+    /** 
+     * Inserts a record into a table.
+     * 
+     * @param string $table Table receiving the record.
+     * @param array<string, mixed> $fields Column values to insert.
+     * @return int The inserted record id.
+     */
 
     public function create(string $table, array $fields): int
     {
@@ -46,6 +62,14 @@ class ORM
         return (int) $this->db->lastInsertId();
     }
 
+    /** 
+     * Reads one record by id and loads its configured relations.
+     * 
+     * @param string $table Table containing the record.
+     * @param int $id Record identifier.
+     * @return array<string, mixed>|null The record or null when it does not exists.
+     */
+
     public function read(string $table, int $id): ?array
     {
         $this->validateIdentifier($table);
@@ -67,17 +91,35 @@ class ORM
         return $this->loadRelations($table, $record);
     }
 
+    /**
+     * Loads the configured relations into a fetched database record.
+     * 
+     * String definitions describe direct relations; array definitions describe pivot relations.
+     * 
+     * @param string $table Table containing the record.
+     * @param array<string, mixed> $record Record whose relations are loaded.
+     * @return array<string, mixed> Record with relation results attached.
+     */
+
     public function loadRelations(string $table, array $record): array
     {
         foreach ($this->relations as $relation) {
+            if (is_array($relation)) {
+                $name = $relation["name"] ?? null;
+
+                if (!is_string($name)) {
+                    throw new InvalidArgumentException("Invalid relation definition.");
+                }
+
+                $record[$name] = $this->loadManyToMany($relation, $record);
+                continue;
+            }
+
             if (
                 !is_string($relation)
-                || !preg_match(
-                    '/\A(has many|has one) ([A-Za-z_][A-Za-z0-9_]*)\z/',
-                    $relation,
-                    $matches
-                )
-            ) {
+                || !preg_match("/\A(has many|has one) ([A-Za-z_][A-Za-z0-9_]*)\z/", $relation, $matches)
+            )
+            {
                 throw new InvalidArgumentException("Invalid relation definition.");
             }
 
@@ -105,9 +147,66 @@ class ORM
             $record[$relatedName] = $relatedId === null
                 ? null
                 : $relatedOrm->read($relatedTable, (int) $relatedId);
+            
         }
         return $record;
     }
+
+    /**
+     * Loads related rows by joining through the configured pivot table.
+     * 
+     * @param array<string, string> $relation Relation metadata containing table and key names.
+     * @param array<string, mixed> $record Record used as the source for the pivot lookup.
+     * @return list<array<string, mixed>> Related records.
+     */
+    private function loadManyToMany(array $relation, array $record): array
+    {
+        $fields = ["name", "table", "pivot", "local_key", "related_key"];
+
+        if (
+            ($relation["type"] ?? null) !== "many to many"
+            || array_diff($fields, array_keys($relation)) !== []
+        ) {
+            throw new InvalidArgumentException("Invalid relation definition.");
+        }
+
+        foreach ($fields as $field) {
+            if (!is_string($relation[$field])) {
+                throw new InvalidArgumentException("Invalid relation definition.");
+            }
+
+            $this->validateIdentifier($relation[$field]);
+        }
+
+        $recordId = (int) ($record["id"] ?? 0);
+        if ($recordId <= 0) {
+            throw new InvalidArgumentException("Invalid record ID.");
+        }
+
+        $sql = sprintf(
+            "SELECT related.* FROM `%s`AS related
+             INNER JOIN `%s`AS pivot
+                ON related.`id`= pivot.`%s`
+             WHERE pivot.`%s` = :record_id
+             ORDER BY related. `id`ASC",
+            $relation["table"],
+            $relation["pivot"],
+            $relation["related_key"],
+            $relation["local_key"]
+        );
+        $statement = $this->db->prepare($sql);
+        $statement->execute(["record_id" => $recordId]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Updates writable columns on an existing record.
+     * 
+     * @param string $table Table containing the record.
+     * @param int $id Record identifier.
+     * @param array<string, mixed> $fields Column values to update.
+     * @return bool Whether the database reports a changed row.
+     */
 
     public function update(string $table, int $id, array $fields): bool
     {
@@ -140,6 +239,14 @@ class ORM
         return $statement->rowCount() > 0;
     }
 
+    /**
+     * Deletes one record by id.
+     * 
+     * @param string $table Table containing the record.
+     * @param int $id Record identifier.
+     * @return bool Whether a row was deleted.
+     */
+
     public function delete(string $table, int $id): bool
     {
         if ($id <= 0) {
@@ -158,6 +265,14 @@ class ORM
 
         return $statement->rowCount() > 0;
     }
+
+    /**
+     * Finds records using optional filters, ordering and a row limit.
+     * 
+     * @param string $table Table to search.
+     * @param array<string, mixed> $params Supported keys are WHERE, ORDER BY and LIMIT.
+     * @return list<array<string, mixed> Matching records with configured relations loaded.
+     */
 
     public function find(string $table, array $params = []): array
     {

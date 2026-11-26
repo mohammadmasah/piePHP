@@ -76,6 +76,7 @@ class UserModel extends Entity
         $this->db = $db;
     }
 
+    /** Write-only password hash; reading it is intentionally prohibited. */
     private function validatePasswordHash(mixed $hash): void
     {
         if (!is_string($hash) || password_get_info($hash)['algo'] === null) {
@@ -83,6 +84,13 @@ class UserModel extends Entity
         }
     }
 
+    /**
+     * Finds authentication data by email, including the hash for password verification.
+     *
+     * Do not expose the returned password hash in a response or view.
+     *
+     * @return array{id: int|string, email: string, password: string}|null
+     */
     public function findByEmail(string $email): ?array
     {
         $statement = $this->db->prepare(
@@ -98,6 +106,7 @@ class UserModel extends Entity
         return $user === false ? null : $user;
     }
 
+    /** Finds public profile fields by id without selecting the password hash. */
     public function findById(int $id): ?array
     {
         $statement = $this->db->prepare(
@@ -113,6 +122,7 @@ class UserModel extends Entity
         return $user === false ? null : $user;
     }
 
+    /** Returns all public user fields ordered by id, excluding password hashes. */
     public function read_all(): array
     {
         $statement = $this->db->prepare(
@@ -123,6 +133,7 @@ class UserModel extends Entity
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** Updates profile fields and optionally replaces the stored password hash. */
     public function update(
         int $id,
         string $firstName,
@@ -146,6 +157,7 @@ class UserModel extends Entity
         return $orm->update('users', $id, $fields);
     }
 
+    /** Deletes a user by id and reports whether a row was removed. */
     public function delete(int $id): bool
     {
         $statement = $this->db->prepare('DELETE FROM users WHERE id = :id');
