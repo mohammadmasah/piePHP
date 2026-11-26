@@ -31,3 +31,33 @@ Router::connect("/logout", [
     "controller" => "User",
     "action" => "logout",
 ]);
+
+Router::connect("/films", [
+    "controller" => "Film",
+    "action" => "index",
+]);
+
+Router::connect("/film", [
+    "controller" => "Film",
+    "action" => "show",
+]);
+
+Router::connect("/films/add", [
+    "controller" => "Film",
+    "action" => "add",
+]);
+
+Router::connect("/films/update", [
+    "controller" => "Film",
+    "action" => "update",
+]);
+
+Router::connect("/films/delete", [
+    "controller" => "Film",
+    "action" => "delete",
+]);
+
+Router::connect("/films/add", [
+    "controller" => "Film",
+    "action" => "add",
+]);
