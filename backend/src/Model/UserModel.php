@@ -76,6 +76,12 @@ class UserModel extends Entity
         $this->db = $db;
     }
 
+    /** Save user fields through the shared Entity persistence. */
+    public function save(): int|bool
+    {
+        return parent::save();
+    }
+
     /** Write-only password hash; reading it is intentionally prohibited. */
     private function validatePasswordHash(mixed $hash): void
     {
