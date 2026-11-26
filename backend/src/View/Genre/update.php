@@ -6,6 +6,7 @@
     <?php endif; ?>
 
     <form action="<?= htmlspecialchars(BASE_URI . '/genres/update?id=' . (int) $id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" method="post">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
         <label for="genre-name">Nom du genre</label>
         <input
             id="genre-name"

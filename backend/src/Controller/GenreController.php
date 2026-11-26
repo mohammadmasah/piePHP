@@ -12,6 +12,10 @@ class GenreController extends Controller
     // Show confirmation on GET and delete only on POST.
     public function deleteAction(): void
     {
+        if (!$this->authorizeWrite()) {
+            return;
+        }
+
         $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false) {
             http_response_code(404);
@@ -64,6 +68,10 @@ class GenreController extends Controller
     // Load the selected genre to prefill the edit form.
     public function updateAction(): void
     {
+        if (!$this->authorizeWrite()) {
+            return;
+        }
+
         $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false) {
             http_response_code(404);
@@ -150,6 +158,10 @@ class GenreController extends Controller
     // Validate and save the submitted genre through the model.
     public function addAction(): void
     {
+        if (!$this->authorizeWrite()) {
+            return;
+        }
+
         $name = '';
         $message = '';
 
@@ -189,5 +201,45 @@ class GenreController extends Controller
         }
 
         $this->render('add', ['name' => $name, 'message' => $message]);
+    }
+
+    // Require authentication and verify POST requests before any database access.
+    private function authorizeWrite(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        $userId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($userId === false) {
+            header('Location: ' . BASE_URI . '/login', true, 303);
+            return false;
+        }
+
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if (!in_array($method, ['GET', 'POST'], true)) {
+            http_response_code(405);
+            header('Allow: GET, POST');
+            return false;
+        }
+
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        if ($method === 'POST') {
+            $token = $this->request->getPost('csrf_token');
+            $sessionToken = $_SESSION['csrf_token'];
+            if (!is_string($token) || !is_string($sessionToken) || $sessionToken === '' || !hash_equals($sessionToken, $token)) {
+                http_response_code(403);
+                $this->render('index', [
+                    'genres' => [],
+                    'message' => 'Requête invalide. Rechargez le formulaire puis réessayez.',
+                ]);
+                return false;
+            }
+        }
+
+        return true;
     }
 }
