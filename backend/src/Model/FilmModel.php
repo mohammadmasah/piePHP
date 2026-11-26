@@ -29,7 +29,7 @@ class FilmModel extends Entity
         parent::__construct($fields);
     }
 
-    /** Delete this film by id. */
+   
     public function delete(): bool
     {
         return $this->orm->delete($this->table, (int) $this->id);
