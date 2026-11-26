@@ -1,0 +1,9 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+
+RewriteRule ^(?:index\.php|robots\.txt)$ - [END]
+
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^webroot/.+\.(?:css|js|png|jpe?g|gif|webp|svg|ico|woff2?)$ - [END,NC]
+
+RewriteRule ^ index.php [END]

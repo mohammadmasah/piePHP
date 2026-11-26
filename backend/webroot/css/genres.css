@@ -1,0 +1,66 @@
+/* Simple styles shared by the genre pages. */
+body {
+    margin: 0;
+    background: #f3f4f6;
+    color: #263244;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.genres-page {
+    max-width: 680px;
+    margin: 40px auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+}
+
+.genres-page h1 { margin-top: 0; font-size: 26px; }
+.genres-page a { color: #2456a6; }
+.genres-page label { display: block; margin-bottom: 6px; font-weight: bold; }
+.genres-page input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #8995a5;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.genres-page button,
+.genres-page .genre-button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 4px;
+    background: #2456a6;
+    color: white;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.genres-page button:hover,
+.genres-page .genre-button:hover { background: #193e79; }
+.genres-page .genre-danger { background: #b42332; }
+.genres-page .genre-danger:hover { background: #861b26; }
+.genres-page .genre-delete-link { color: #b42332; }
+.genres-page :focus-visible { outline: 3px solid #2456a6; outline-offset: 3px; }
+
+.genre-message {
+    padding: 12px;
+    background: #eef4ff;
+    border-left: 4px solid #2456a6;
+    overflow-wrap: anywhere;
+}
+
+.genre-list { padding: 0; list-style: none; }
+.genre-list li { padding: 12px 0; border-bottom: 1px solid #e0e4ea; overflow-wrap: anywhere; }
+.genre-list a { display: inline-block; margin-left: 14px; }
+
+@media (max-width: 720px) {
+    .genres-page { margin: 16px; padding: 20px; }
+    .genres-page h1 { font-size: 23px; }
+}
