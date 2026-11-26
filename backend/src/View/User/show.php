@@ -56,6 +56,7 @@
     </details>
 
     <form action="<?= htmlspecialchars(BASE_URI . "/logout", ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" method="post">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <button class="profile-secondary" type="submit">Se déconnecter</button>
     </form>
 </section>

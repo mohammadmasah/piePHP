@@ -22,6 +22,7 @@
     <?php endif; ?>
 
     <form action="<?= BASE_URI ?>/register" method="post">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
         <p>
             <label for="first_name">Prénom</label>
             <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="20" pattern="[\p{L}\p{M}]+([ '\u2019\u200C\-][\p{L}\p{M}]+)*" aria-describedby="name-rules" title="20 caractères maximum" required>

@@ -22,6 +22,15 @@ class Core
                 $controller = new $controllerClass();
 
                 if (is_callable([$controller, $action])) {
+                    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+                        $token = $_POST['csrf_token'] ?? null;
+
+                        if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+                            http_response_code(403);
+                            echo 'Invalid request. Reload the form and try again.';
+                            return;
+                        }
+                    }
                     $controller->$action();
                     return;
                 }

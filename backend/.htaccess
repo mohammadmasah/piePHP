@@ -1,5 +1,9 @@
-RewriteEngine On 
-RewriteCond %{REQUEST_URI} !(/backend)?/webroot/
-RewriteCond %{REQUEST_URI} !(/backend)?/index\.php$
-RewriteCond %{REQUEST_URI} !(/backend)?/robots\.txt$
-RewriteRule ^ index.php [QSA,L]
+Options -Indexes -MultiViews
+RewriteEngine On
+
+RewriteRule ^(?:index\.php|robots\.txt)$ - [END]
+
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^webroot/.+\.(?:css|js|png|jpe?g|gif|webp|svg|ico|woff2?)$ - [END,NC]
+
+RewriteRule ^ index.php [END]
