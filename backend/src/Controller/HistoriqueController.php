@@ -136,6 +136,10 @@ class HistoriqueController extends Controller
             return;
         }
 
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
         $historiques = [];
         $message = '';
 

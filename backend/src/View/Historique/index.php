@@ -21,6 +21,11 @@
                             <?= htmlspecialchars($historique['film']['title'] ?? 'Film indisponible', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                         </a>
                         — Vu le <?= htmlspecialchars($historique['watched_at'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                        <form action="<?= htmlspecialchars(BASE_URI . '/historique/delete', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" method="post">
+                            <input type="hidden" name="id" value="<?= (int) $historique['id'] ?>">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+                            <button type="submit">Retirer de mon historique</button>
+                        </form>
                     </li>
                 <?php endforeach; ?>
             </ul>
