@@ -28,9 +28,11 @@
         <p><a href="<?= htmlspecialchars(BASE_URI . '/login', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Connectez-vous pour ajouter ce film à votre historique.</a></p>
     <?php endif; ?>
 
+    <?php if (isset($_SESSION['user_id'])) : ?>
     <p>
         <a href="<?= htmlspecialchars(BASE_URI . '/films/update?id=' . (int) $film->id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Modifier le film</a>
         <a href="<?= htmlspecialchars(BASE_URI . '/films/delete?id=' . (int) $film->id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Supprimer le film</a>
     </p>
+    <?php endif; ?>
     <p><a href="<?= htmlspecialchars(BASE_URI . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Retour aux films</a></p>
 </section>

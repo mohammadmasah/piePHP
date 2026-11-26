@@ -71,11 +71,19 @@ class FilmController extends Controller
             $message = 'Impossible de charger les films. Veuillez réessayer plus tard.';
         }
 
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
         $this->render('index', ['films' => $films, 'message' => $message]);
     }
     /** Render and process the add-film form. */
     public function addAction(): void
     {
+        if (!$this->requireLogin()) {
+            return;
+        }
+
         $this->ensureCsrfToken();
         $values = $this->emptyValues();
         $message = "";
@@ -126,6 +134,10 @@ class FilmController extends Controller
 
     public function updateAction(): void
     {
+        if (!$this->requireLogin()) {
+            return;
+        }
+
         $this->ensureCsrfToken();
         $id = filter_var($_GET["id"] ?? null, FILTER_VALIDATE_INT, [
             "options" => ["min_range" => 1],
@@ -207,6 +219,10 @@ class FilmController extends Controller
 
     public function deleteAction(): void
     {
+        if (!$this->requireLogin()) {
+            return;
+        }
+
         $this->ensureCsrfToken();
         $id = filter_var($_GET["id"] ?? null, FILTER_VALIDATE_INT, [
             "options" => ["min_range" => 1],
@@ -268,6 +284,22 @@ class FilmController extends Controller
         }
 
         $this->render("delete", ["film" => $film, "message" => ""]);
+    }
+
+    // Protect film writes even when their URLs are requested directly.
+    private function requireLogin(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        $userId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($userId === false) {
+            header('Location: ' . BASE_URI . '/login', true, 303);
+            return false;
+        }
+
+        return true;
     }
 
     private function ensureCsrfToken(): void
