@@ -4,6 +4,7 @@ namespace Core;
 
 class Core
 {
+    /** Resolves the request path and dispatches its configured route. */
     public function run()
     {
         require_once dirname(__DIR__) . "/src/routes.php";

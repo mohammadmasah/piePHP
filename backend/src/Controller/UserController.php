@@ -8,11 +8,13 @@ use Model\UserModel;
 
 class UserController extends Controller
 {
+    /** Handles the legacy user-add route by delegating to the registration. */
     public function addAction(): void
     {
         $this->registerAction();
     }
 
+    /** Validates registration input, stores a password hash and renders the result. */
     public function registerAction(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -105,6 +107,7 @@ class UserController extends Controller
     }
 
 
+    /** Shows the signed-in user's profile or redirects unauthenticated requests. */
     public function showAction(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -434,6 +437,7 @@ class UserController extends Controller
     }
 
 
+    /** Renders the login form or authenticates a POST and starts a session. */
     public function loginAction(): void
     {
         if ($_SERVER["REQUEST_METHOD"] === "GET") {

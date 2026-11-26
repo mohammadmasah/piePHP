@@ -1,4 +1,4 @@
-# Inscription — décisions et réalisation
+# Implémentation — décisions et réalisation
 
 ## Parcours MVC
 
@@ -55,3 +55,26 @@ L’intégration se fait dans `dev` après validation.
 
 Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
 [carte Login](https://trello.com/c/gv3AWyVE).
+
+## My Cinema — schéma, entités et relations (carte 18)
+
+- Nous avons ajouté `genres`, `films` et `historiques`, avec leurs clés étrangères.
+  Les modèles utilisent Entity/ORM ; les trois contrôleurs disposent de leur squelette.
+- Nous avons configuré les relations Film → Genre, Genre → Films,
+  User → Historiques et Historique → Film.
+- Nous empêchons la suppression d'un genre utilisé (`RESTRICT`). La suppression
+  d'un utilisateur ou d'un film supprime les historiques associés (`CASCADE`).
+- Nous limitons l'historique à une entrée par couple utilisateur/film avec une
+  contrainte unique. C'est notre choix pour éviter les doublons de films vus.
+- Nous avons ajouté un jeu de démonstration réexécutable : trois genres,
+  trois films fictifs, un compte local et deux historiques.
+- Nous avons vérifié sur MySQL les imports sans doublons et la lecture des quatre
+  relations via Entity/ORM. Nous avons aussi validé la modification d'un film,
+  le refus de supprimer un genre utilisé et les deux suppressions en cascade des
+  historiques. Les modifications de test ont été annulées par `ROLLBACK`.
+
+Les fonctionnalités des contrôleurs et les pages My Cinema restent à développer.
+Les commandes d'import et les détails figurent dans le
+[guide de la base de données](../backend/database/README.md).
+
+Suivi : [carte 18](https://trello.com/c/OA1p5wxJ).
