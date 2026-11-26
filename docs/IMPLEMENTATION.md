@@ -73,8 +73,9 @@ Suivi : [carte Inscription](https://trello.com/c/tuMn7OVt) ·
   le refus de supprimer un genre utilisé et les deux suppressions en cascade des
   historiques. Les modifications de test ont été annulées par `ROLLBACK`.
 
-Le point 06 de la carte 18 reste ouvert : le parcours Film → Genre est validé
-dans les pages de la carte 21 ; le parcours Historique reste à vérifier dans la carte 25.
+Le point 06 de la carte 18 est validé : le parcours Film → Genre fonctionne
+dans les pages de la carte 21 ; l'ajout, la lecture et le retrait d'un historique
+ont été vérifiés dans les pages de la carte 25.
 Les commandes d'import et les détails figurent dans le
 [guide de la base de données](../backend/database/README.md).
 
@@ -126,3 +127,29 @@ Les fonctionnalités d'ajout, de modification et de suppression des films relèv
 des cartes 22, 23 et 24 prises en charge par notre collègue.
 
 Suivi : [carte 21](https://trello.com/c/rCkvahrX).
+
+## Historique des films vus (carte 25)
+
+- Nous affichons sur `/historique` uniquement les entrées du compte connecté,
+  avec le titre du film chargé par la relation ORM, un lien vers sa fiche et la date.
+  L'ajout utilise `Entity::save()` ; les vues ne contiennent aucune requête SQL.
+- Le bouton **Film vu** envoie un POST vers `/historique/add`. Nous utilisons
+  l'identifiant de session et vérifions que le film existe. La contrainte unique
+  utilisateur/film refuse un second ajout avec le message « Ce film est déjà
+  dans votre historique. » et une réponse `409`.
+- Le bouton **Retirer de mon historique** envoie un POST vers `/historique/delete`.
+  La suppression préparée dans le modèle exige l'id de l'entrée et celui du
+  propriétaire dans la même requête ; elle ne supprime jamais le film.
+- Les deux actions vérifient la session, la méthode POST et le jeton CSRF.
+  Une session absente redirige vers la connexion ; une entrée absente ou
+  appartenant à autrui produit `404`. Les erreurs techniques restent génériques.
+- Nous avons confirmé dans le navigateur l'ajout, le refus d'un doublon,
+  le retrait, la liste vide et la conservation du film dans le catalogue.
+  Un test isolé sur SQLite en mémoire a confirmé la lecture limitée au propriétaire,
+  le refus de supprimer l'entrée d'un autre compte et la conservation de son entrée.
+  Ce dernier contrôle n'a pas modifié la base MySQL réelle.
+
+Branche : `feat/watch-history`. Développement validé ; relecture de la PR
+et intégration dans `dev` restent à effectuer.
+
+Suivi : [carte 25](https://trello.com/c/qc8nK6a3).
