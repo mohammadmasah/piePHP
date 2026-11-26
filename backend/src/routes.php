@@ -77,3 +77,33 @@ Router::connect("/films/delete", [
     "action" => "delete",
 ]);
 
+
+Router::connect("/films/show", [
+    "controller" => "Film",
+    "action" => "show",
+]);
+
+Router::connect("/historique", [
+    "controller" => "Historique",
+    "action" => "index",
+]);
+
+Router::connect("/historique/add", [
+    "controller" => "Historique",
+    "action" => "add",
+]);
+
+Router::connect("/historique/delete", [
+    "controller" => "Historique",
+    "action" => "delete",
+]);
+
+Router::connect("/profile/update", [
+    "controller" => "User",
+    "action" => "update",
+]);
+
+Router::connect("/profile/delete", [
+    "controller" => "User",
+    "action" => "delete",
+]);

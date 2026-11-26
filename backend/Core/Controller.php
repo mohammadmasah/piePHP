@@ -52,6 +52,9 @@ abstract class Controller
         $viewContent = $engine->render($template, $scope);
         $this->_render = $engine->render($layout, array_merge($scope, [
             'viewContent' => $viewContent,
+            'controllerName' => $controllerName,
+            'viewName' => $viewName,
+            'navbarPath' => dirname(__DIR__) . '/src/View/partials/navbar.php',
         ]));
     }
 

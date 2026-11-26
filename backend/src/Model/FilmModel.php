@@ -32,7 +32,8 @@ class FilmModel extends Entity
     public function findAll(): array
     {
         return $this->orm->find($this->table, ['ORDER BY' => 'title ASC']);
-   
+    }
+
     public function delete(): bool
     {
         return $this->orm->delete($this->table, (int) $this->id);

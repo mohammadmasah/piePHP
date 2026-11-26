@@ -366,7 +366,7 @@ class UserController extends Controller
             echo "Invalid request.";
             return;
         }
-        
+
         if ($this->request->getPost("confirm_delete") !== "1") {
             http_response_code(422);
             $this->renderProfileMessage(
@@ -406,6 +406,7 @@ class UserController extends Controller
     }
 
 
+    /** Requires POST, clears the authenticated session and redirects to login. */
     public function logoutAction(): void
     {
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -463,8 +464,8 @@ class UserController extends Controller
         $password = $this->request->getPost("password");
 
         if (
-            !is_string($email) 
-            || !is_string($password) 
+            !is_string($email)
+            || !is_string($password)
             || trim($email) === ""
             || trim($password) === ""
             || filter_var(trim($email), FILTER_VALIDATE_EMAIL) === false

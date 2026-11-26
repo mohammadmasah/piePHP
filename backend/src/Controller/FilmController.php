@@ -7,35 +7,23 @@ use Core\Database;
 use Model\FilmModel;
 use Model\GenreModel;
 
+// Handle film actions through the base MVC controller.
 class FilmController extends Controller
 {
-    /** List films alphabetically. */
-    public function indexAction(): void
-    {
-        try {
-            $films = $this->database()->query(
-                "SELECT id, title, genre_id, director, duration, release_year
-                 FROM films
-                 ORDER BY title ASC"
-            )->fetchAll();
-        } catch (\Throwable $error) {
-            http_response_code(503);
-            echo "Films are temporarily unavailable.";
-            return;
-        }
-
-        $this->render("index", ["films" => $films]);
-    }
-  
+    // Load one film and its genre, or return a missing-film response.
     public function showAction(): void
     {
-        $id = filter_var($_GET["id"] ?? null, FILTER_VALIDATE_INT, [
-            "options" => ["min_range" => 1],
-        ]);
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+        if (isset($_SESSION['user_id']) && !isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
 
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($id === false) {
             http_response_code(404);
-            $this->render("show", ["film" => null]);
+            $this->render('../Error/404');
             return;
         }
 
@@ -84,30 +72,7 @@ class FilmController extends Controller
         }
 
         $this->render('index', ['films' => $films, 'message' => $message]);
-            $model = new FilmModel($this->database(), ["id" => $id]);
-            $film = [
-                "id" => $model->id,
-                "title" => $model->title,
-                "description" => $model->description,
-                "genre_id" => $model->genre_id,
-                "genre" => $model->genre,
-                "director" => $model->director,
-                "duration" => $model->duration,
-                "release_year" => $model->release_year,
-            ];
-        } catch (\RuntimeException | \InvalidArgumentException $error) {
-            http_response_code(404);
-            $this->render("show", ["film" => null]);
-            return;
-        } catch (\Throwable $error) {
-            http_response_code(503);
-            echo "Film details are temporarily unavailable.";
-            return;
-        }
-
-        $this->render("show", ["film" => $film]);
     }
-
     /** Render and process the add-film form. */
     public function addAction(): void
     {
@@ -249,7 +214,7 @@ class FilmController extends Controller
 
         if ($id === false) {
             http_response_code(404);
-            $this->render("show", ["film" => null]);
+            $this->render('../Error/404');
             return;
         }
 
@@ -257,7 +222,7 @@ class FilmController extends Controller
             $film = new FilmModel($this->database(), ["id" => $id]);
         } catch (\RuntimeException | \InvalidArgumentException $error) {
             http_response_code(404);
-            $this->render("show", ["film" => null]);
+            $this->render('../Error/404');
             return;
         } catch (\Throwable $error) {
             http_response_code(503);
