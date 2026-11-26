@@ -1,0 +1,53 @@
+/* Match the existing film and genre pages. */
+body {
+    margin: 0;
+    background: #f3f4f6;
+    color: #263244;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.history-page {
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.history-page h1 { margin-top: 0; font-size: 26px; }
+.history-page a { color: #2456a6; }
+.history-list { padding: 0; list-style: none; }
+.history-list li { padding: 18px 0; border-bottom: 1px solid #e0e4ea; }
+.history-list a { font-weight: bold; }
+.history-date { margin: 6px 0 12px; color: #455367; }
+
+.history-page button,
+.history-page .history-button {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 4px;
+    background: #2456a6;
+    color: white;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.history-page .history-button:hover { background: #193e79; }
+.history-page button { background: #b42332; }
+.history-page button:hover { background: #861b26; }
+.history-page :focus-visible { outline: 3px solid #2456a6; outline-offset: 3px; }
+.history-page [role="alert"] {
+    padding: 12px;
+    border-left: 4px solid #b42332;
+    background: #fff1f2;
+}
+
+@media (max-width: 800px) {
+    .history-page { margin: 16px; padding: 20px; }
+    .history-page h1 { font-size: 23px; }
+}
