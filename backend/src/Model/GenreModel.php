@@ -8,12 +8,13 @@ use PDO;
 
 class GenreModel extends Entity
 {
-    protected string $table = 'genres';
-    protected array $writableFields = ['name'];
+    protected string $table = "genres";
+    protected array $writableFields = ["name"];
 
-    private static array $relations = ['has many films'];
+    private static array $relations = [
+        "has many films",
+    ];
 
-    /** Configure genre persistence and load its films when reading. */
     public function __construct(PDO $db, array $fields = [])
     {
         $this->orm = new ORM($db, static::getRelations());

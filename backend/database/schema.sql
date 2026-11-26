@@ -42,13 +42,12 @@ CREATE TABLE IF NOT EXISTS articles_tags (
     CONSTRAINT fk_articles_tags_tag
         FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
--- Store unique genre names for film classification.
+
 CREATE TABLE IF NOT EXISTS genres (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Each film belongs to one genre; keep genres referenced by films.
 CREATE TABLE IF NOT EXISTS films (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     genre_id INT UNSIGNED NOT NULL,
@@ -61,7 +60,6 @@ CREATE TABLE IF NOT EXISTS films (
         REFERENCES genres(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Record watched films per user; remove entries when their user or film is deleted.
 CREATE TABLE IF NOT EXISTS historiques (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,

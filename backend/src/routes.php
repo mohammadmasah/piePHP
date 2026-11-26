@@ -52,6 +52,32 @@ Router::connect("/genres/delete", [
     "action" => "delete",
 ]);
 
+Router::connect("/films", [
+    "controller" => "Film",
+    "action" => "index",
+]);
+
+Router::connect("/film", [
+    "controller" => "Film",
+    "action" => "show",
+]);
+
+Router::connect("/films/add", [
+    "controller" => "Film",
+    "action" => "add",
+]);
+
+Router::connect("/films/update", [
+    "controller" => "Film",
+    "action" => "update",
+]);
+
+Router::connect("/films/delete", [
+    "controller" => "Film",
+    "action" => "delete",
+]);
+
+
 Router::connect("/films/show", [
     "controller" => "Film",
     "action" => "show",
@@ -71,6 +97,7 @@ Router::connect("/historique/delete", [
     "controller" => "Historique",
     "action" => "delete",
 ]);
+
 Router::connect("/profile/update", [
     "controller" => "User",
     "action" => "update",
