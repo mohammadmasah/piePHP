@@ -29,6 +29,6 @@ class Core
         }
 
         http_response_code(404);
-        echo '404';
+        require dirname(__DIR__) . "/src/View/Error/404.php";
     }
 }
