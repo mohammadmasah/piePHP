@@ -19,7 +19,7 @@
     <?php endif; ?>
 </head>
 <body>
-    <?php require __DIR__ . '/partials/navbar.php'; ?>
+    <?php require $navbarPath; ?>
     <?= $viewContent ?>
 </body>
 </html>

@@ -71,3 +71,12 @@ Router::connect("/historique/delete", [
     "controller" => "Historique",
     "action" => "delete",
 ]);
+Router::connect("/profile/update", [
+    "controller" => "User",
+    "action" => "update",
+]);
+
+Router::connect("/profile/delete", [
+    "controller" => "User",
+    "action" => "delete",
+]);
