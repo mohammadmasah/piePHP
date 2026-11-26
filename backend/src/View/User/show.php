@@ -23,6 +23,13 @@
 
     <form action="<?= BASE_URI ?>/profile/update" method="post">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"] ?? "", ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>">
+
+        <label for="first_name">First Name</label>
+        <input id="first_name" name="first_name" type="text" maxlength="20" value="<?= htmlspecialchars($user["first_name"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required>
+
+        <label for="last_name">Last Name</label>
+        <input id="last_name" name="last_name" type="text" maxlength="20" value="<?= htmlspecialchars($user["last_name"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required>
+
         <label for="email">Email</label>
         <input id="email" name="email" type="email" value="<?= htmlspecialchars($user["email"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?>" required>
         <label for="password">New Password</label>

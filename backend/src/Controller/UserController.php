@@ -167,6 +167,8 @@ class UserController extends Controller
 
         $email = $this->request->getPost("email");
         $password = $this->request->getPost("password");
+        $firstName = $this->request->getPost("first_name");
+        $lastName = $this->request->getPost("last_name");
         $csrfToken = $this->request->getPost("csrf_token");
         $sessionToken = $_SESSION["csrf_token"] ?? null;
 
@@ -188,6 +190,38 @@ class UserController extends Controller
                 "alert"
             );
             return;
+        }
+
+        $namePattern = "/\A[\p{L}\p{M}]+([ '\x{2019}\x{200C}\-][\p{L}\p{M}]+)*\z/u";
+
+        if (
+            !is_string($firstName)
+            || !is_string($lastName)
+            || trim($firstName) === ""
+            || trim($lastName) === ""
+        ) {
+            http_response_code(422);
+            $this->renderProfileMessage(
+                (int) $_SESSION["user_id"],
+                "Please enter a valid first and last name.",
+                "alert"
+            );
+            return;
+        }
+
+        $firstName = trim($firstName);
+        $lastName = trim($lastName);
+
+        foreach ([$firstName, $lastName] as $name) {
+            if (mb_strlen($name, "UTF-8") > 20 || preg_match($namePattern, $name) !== 1) {
+                http_response_code(422);
+                $this->renderProfileMessage(
+                    (int) $_SESSION["user_id"],
+                    "Names must contain 20 characters or fewer and valid name characters.",
+                    "alert"
+                );
+                return;
+            }
         }
 
         $email = trim($email);
@@ -228,8 +262,8 @@ class UserController extends Controller
 
             $userModel->update(
                 (int) $_SESSION["user_id"],
-                $currentUser["first_name"],
-                $currentUser["last_name"],
+                $firstName,
+                $lastName,
                 $email,
                 $passwordHash
             );
@@ -271,20 +305,26 @@ class UserController extends Controller
 
     private function renderProfileMessage(int $userId, string $message, string $messageRole = "status"): void
     {
-        $config = json_decode(
-            file_get_contents(dirname(__DIR__, 2) . "/config.local.json"),
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
+        try {
+            $config = json_decode(
+                file_get_contents(dirname(__DIR__, 2) . "/config.local.json"),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
 
-        $userModel = new UserModel(Database::connect($config));
-        $user = $userModel->findById($userId);
+            $userModel = new UserModel(Database::connect($config));
+            $user = $userModel->findById($userId);
 
-        if ($user === null) {
-            unset($_SESSION["user_id"]);
-            header("Location: " . BASE_URI . "/login", true, 303);
-            exit;
+            if ($user === null) {
+                unset($_SESSION["user_id"]);
+                header("Location: " . BASE_URI . "/login", true, 303);
+                exit;
+            }
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            echo "Profile is temporarily unavailable.";
+            return;
         }
 
         $this->render("show", [
