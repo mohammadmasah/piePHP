@@ -31,3 +31,13 @@ Router::connect("/logout", [
     "controller" => "User",
     "action" => "logout",
 ]);
+
+Router::connect("/profile/update", [
+    "controller" => "User",
+    "action" => "update",
+]);
+
+Router::connect("/profile/delete", [
+    "controller" => "User",
+    "action" => "delete",
+]);
