@@ -21,10 +21,15 @@ class GenreModel extends Entity
         parent::__construct($fields);
     }
 
+    // List genres alphabetically with their configured relations.
     public function findAll(): array
     {
-        return $this->orm->find($this->table, [
-            "ORDER BY" => "name ASC",
-        ]);
+        return $this->orm->find($this->table, ['ORDER BY' => 'name ASC']);
+    }
+
+    // Delete this genre; database constraints protect referenced genres.
+    public function delete(): bool
+    {
+        return $this->orm->delete($this->table, (int) $this->id);
     }
 }

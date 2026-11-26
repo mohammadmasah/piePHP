@@ -1,0 +1,31 @@
+/* Shared navigation for the main layout and registration page. */
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px;
+    background: #263244;
+    color: white;
+    font: 16px/1.5 Arial, sans-serif;
+}
+
+.site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-nav a { display: inline-block; color: white; text-decoration: none; }
+.site-nav .site-nav-brand { font-size: 20px; font-weight: bold; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+    .site-nav { padding: 14px 16px; }
+    .site-nav ul { width: 100%; }
+}

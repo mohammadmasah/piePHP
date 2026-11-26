@@ -22,13 +22,16 @@ class FilmModel extends Entity
         "has one genre",
     ];
 
-    /** Configure film persistence and relation loading. */
+
     public function __construct(PDO $db, array $fields = [])
     {
         $this->orm = new ORM($db, static::getRelations());
         parent::__construct($fields);
     }
-
+  
+    public function findAll(): array
+    {
+        return $this->orm->find($this->table, ['ORDER BY' => 'title ASC']);
    
     public function delete(): bool
     {

@@ -1,4 +1,4 @@
-<section>
+<section class="profile-page">
     <h1>Profile</h1>
 
     <?php if (isset($message)) : ?>

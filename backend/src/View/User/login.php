@@ -1,5 +1,5 @@
 
-<section>
+<section class="login-page">
     <h1>Log In</h1>
     <?php if (isset($errorMessage)) : ?>
         <p role="alert"><?= htmlspecialchars($errorMessage, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>

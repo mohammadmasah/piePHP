@@ -13,7 +13,7 @@ Router::connect("/user/add", [
 ]);
 
 Router::connect("/", [
-    "controller" => "App",
+    "controller" => "Film",
     "action" => "index",
 ]);
 
@@ -30,6 +30,26 @@ Router::connect("/profile", [
 Router::connect("/logout", [
     "controller" => "User",
     "action" => "logout",
+]);
+
+Router::connect("/genres/add", [
+    "controller" => "Genre",
+    "action" => "add",
+]);
+
+Router::connect("/genres", [
+    "controller" => "Genre",
+    "action" => "index",
+]);
+
+Router::connect("/genres/update", [
+    "controller" => "Genre",
+    "action" => "update",
+]);
+
+Router::connect("/genres/delete", [
+    "controller" => "Genre",
+    "action" => "delete",
 ]);
 
 Router::connect("/films", [
@@ -57,7 +77,3 @@ Router::connect("/films/delete", [
     "action" => "delete",
 ]);
 
-Router::connect("/films/add", [
-    "controller" => "Film",
-    "action" => "add",
-]);

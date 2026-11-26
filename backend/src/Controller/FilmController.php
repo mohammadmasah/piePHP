@@ -26,8 +26,7 @@ class FilmController extends Controller
 
         $this->render("index", ["films" => $films]);
     }
-
-    /** Load one film or render a 404 response when it does not exist. */
+  
     public function showAction(): void
     {
         $id = filter_var($_GET["id"] ?? null, FILTER_VALIDATE_INT, [
@@ -41,6 +40,50 @@ class FilmController extends Controller
         }
 
         try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $film = new FilmModel(Database::connect($config), ['id' => $id]);
+        } catch (\Throwable $error) {
+            if ($error instanceof \RuntimeException
+                && $error->getMessage() === 'Enregistrement introuvable.') {
+                http_response_code(404);
+                $this->render('../Error/404');
+            } else {
+                http_response_code(503);
+                $this->render('index', [
+                    'films' => [],
+                    'message' => 'Impossible de charger le film. Veuillez réessayer plus tard.',
+                ]);
+            }
+            return;
+        }
+
+        $this->render('show', ['film' => $film]);
+    }
+
+    // Load films and pass them to the list view.
+    public function indexAction(): void
+    {
+        $films = [];
+        $message = '';
+
+        try {
+            $configFile = dirname(__DIR__, 2) . '/config.local.json';
+            if (!is_readable($configFile)) {
+                throw new \RuntimeException('Local configuration unavailable.');
+            }
+            $config = json_decode(file_get_contents($configFile), true, 512, JSON_THROW_ON_ERROR);
+            $model = new FilmModel(Database::connect($config));
+            $films = $model->findAll();
+        } catch (\Throwable $error) {
+            http_response_code(503);
+            $message = 'Impossible de charger les films. Veuillez réessayer plus tard.';
+        }
+
+        $this->render('index', ['films' => $films, 'message' => $message]);
             $model = new FilmModel($this->database(), ["id" => $id]);
             $film = [
                 "id" => $model->id,
@@ -116,7 +159,6 @@ class FilmController extends Controller
         $this->renderAddOrUpdate("add", $values, $message);
     }
 
-    /** Render and process the update-film form. */
     public function updateAction(): void
     {
         $this->ensureCsrfToken();
@@ -198,7 +240,6 @@ class FilmController extends Controller
         $this->renderAddOrUpdate("update", $values, $message, $id, $film);
     }
 
-    /** Render a confirmation page or delete the film on POST. */
     public function deleteAction(): void
     {
         $this->ensureCsrfToken();
@@ -264,7 +305,6 @@ class FilmController extends Controller
         $this->render("delete", ["film" => $film, "message" => ""]);
     }
 
-    /** Start the session and ensure a CSRF token exists. */
     private function ensureCsrfToken(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -276,7 +316,6 @@ class FilmController extends Controller
         }
     }
 
-    /** Verify a submitted CSRF token against the session token. */
     private function validCsrfRequest(): bool
     {
         $submitted = $this->request->getPost("csrf_token");
